@@ -16,6 +16,7 @@ const NAV = [
   { href: "/collections", label: "Collections" },
   { href: "/exhibitions", label: "Exhibitions" },
   { href: "/journal", label: "Journal" },
+  { href: "/press", label: "Press" },
 ] as const;
 
 function useScrolled(threshold = 24) {

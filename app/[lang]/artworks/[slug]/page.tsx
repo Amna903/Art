@@ -332,7 +332,7 @@ export default async function ArtworkDetailPage({ params }: Props) {
             </div>
             <div className="flex gap-6 items-center">
               <ShareButton artworkTitle={title} artistName={artist} />
-              <CertificateButton artworkTitle={title} artistName={artist} medium={t(medium)} year={year} referenceNumber={referenceNumber} />
+              <CertificateButton artworkTitle={title} artistName={artist} medium={t(medium)} year={year} referenceNumber={referenceNumber} artistBio={artistBio} artistSlug={artistSlug} />
             </div>
           </div>
         </div>

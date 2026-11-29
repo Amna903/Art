@@ -22,6 +22,7 @@ const ALLOWED_TAGS = new Set([
   "collections",
   "page-blocks",
   "site-heroes",
+  "press",
 ]);
 
 const PAGE_BLOCK_PATHS: Record<string, string> = {
@@ -39,6 +40,7 @@ const PATHS_BY_TAG: Record<string, string[]> = {
   "journal-posts": ["/", "/journal", "/discover"],
   exhibitions: ["/", "/exhibitions", "/discover"],
   "page-blocks": ["/", "/journal", "/exhibitions", "/discover"],
+  press: ["/press"],
   "site-heroes": ["/", "/virtual-gallery", "/exhibitions", "/about", "/discover"],
 };
 

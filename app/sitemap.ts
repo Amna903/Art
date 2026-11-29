@@ -6,7 +6,7 @@ import { listPublishedArtworks, getRealArtists } from "@/lib/data/supabase-artis
 export const revalidate = 3600;
 
 const STATIC_PATHS = [
-  "/", "/artists", "/collections", "/exhibitions", "/journal", "/virtual-gallery", "/about", "/faq",
+  "/", "/artists", "/collections", "/exhibitions", "/journal", "/press", "/virtual-gallery", "/about", "/faq",
   "/privacy", "/terms", "/cookies", "/returns", "/shipping",
 ];
 

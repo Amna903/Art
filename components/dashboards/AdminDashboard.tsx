@@ -10,6 +10,7 @@ import { EnquiriesAdmin } from "./EnquiriesAdmin";
 import { OrdersAdmin } from "./OrdersAdmin";
 import { PAYMENTS_ENABLED } from "@/lib/features";
 import { CollectionsAdmin } from "./CollectionsAdmin";
+import { PressAdmin } from "./PressAdmin";
 import { CountrySoundsAdmin } from "./CountrySoundsAdmin";
 import { GalleryMusicAdmin } from "./GalleryMusicAdmin";
 import { HeroImagesAdmin } from "./HeroImagesAdmin";
@@ -49,6 +50,7 @@ export function AdminDashboard() {
     | "users"
     | "artworks"
     | "collections"
+    | "press"
     | "enquiries"
     | "orders"
     | "country sounds"
@@ -154,6 +156,7 @@ export function AdminDashboard() {
             "users",
             "artworks",
             "collections",
+            "press",
             "enquiries",
             "orders",
             "hero images",
@@ -320,6 +323,8 @@ export function AdminDashboard() {
         </section>
       ) : tab === "collections" ? (
         <CollectionsAdmin />
+      ) : tab === "press" ? (
+        <PressAdmin />
       ) : tab === "enquiries" ? (
         <EnquiriesAdmin />
       ) : tab === "orders" && PAYMENTS_ENABLED ? (

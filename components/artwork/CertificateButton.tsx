@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLanguage } from "@/lib/i18n";
 import { createPortal } from "react-dom";
+import { SITE_URL } from "@/lib/site";
 
 type Props = {
   artworkTitle: string;
@@ -11,9 +12,12 @@ type Props = {
   year?: string;
   /** Admin-assigned reference (e.g. NA-C1-001), same as on the artwork page. */
   referenceNumber?: string | null;
+  /** Shown on the certificate so buyers can read about the artist. */
+  artistBio?: string | null;
+  artistSlug?: string;
 };
 
-export function CertificateButton({ artworkTitle, artistName, medium, year, referenceNumber }: Props) {
+export function CertificateButton({ artworkTitle, artistName, medium, year, referenceNumber, artistBio, artistSlug }: Props) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
 
@@ -36,6 +40,8 @@ export function CertificateButton({ artworkTitle, artistName, medium, year, refe
           medium={medium}
           year={year}
           referenceNumber={referenceNumber}
+          artistBio={artistBio}
+          artistSlug={artistSlug}
           onClose={() => setOpen(false)}
  />
       )}
@@ -49,10 +55,14 @@ function CertificateModal({
   medium,
   year,
   referenceNumber,
+  artistBio,
+  artistSlug,
   onClose,
 }: Props & { onClose: () => void }) {
   const { t, formatDate } = useLanguage();
   const issued = formatDate(new Date());
+  // Absolute link so it still means something on a printed or saved PDF copy.
+  const artistUrl = artistSlug ? `${SITE_URL}/artists/${artistSlug}` : null;
 
   const modalContent = (
     <div
@@ -67,7 +77,7 @@ function CertificateModal({
         }
       `}</style>
       <div
-        className="certificate-print w-full max-w-lg bg-[#F0F0EE] text-[#1F1F1F] border-4 border-double border-[#333333] shadow-2xl relative p-8 sm:p-12"
+        className="certificate-print w-full max-w-lg max-h-[90vh] overflow-y-auto print:max-h-none print:overflow-visible bg-[#F0F0EE] text-[#1F1F1F] border-4 border-double border-[#333333] shadow-2xl relative p-8 sm:p-12"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -99,6 +109,24 @@ function CertificateModal({
           <Row label={t("Edition")} value={t("Unique piece (1 of 1)")} />
           <Row label={t("Issued")} value={issued} />
         </div>
+
+        {(artistBio || artistUrl) && (
+          <div className="pt-6 text-sm">
+            <p className="text-tiny font-mono uppercase tracking-widest text-[#5C5C5C] mb-2">{t("About the artist")}</p>
+            {artistBio && <p className="leading-relaxed line-clamp-6 print:line-clamp-none">{artistBio}</p>}
+            {artistUrl && (
+              <a
+                href={artistUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-block text-[#D7141E] underline underline-offset-4 break-all"
+              >
+                {t("Read the full biography")}
+                <span className="hidden print:inline">: {artistUrl}</span>
+              </a>
+            )}
+          </div>
+        )}
 
         <p className="text-xs text-[#5C5C5C] leading-relaxed mt-6 text-center">
           {t("This certifies that the above work has been authenticated by NUA-ARTE's curatorial team and is sold with full provenance documentation.")}

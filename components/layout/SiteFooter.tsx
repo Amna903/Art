@@ -88,6 +88,11 @@ export function SiteFooter() {
                 {t("Journal")}
               </Link>
             </li>
+            <li>
+              <Link href="/press" className="opacity-85 hover:opacity-100 hover:text-secondary-fixed-dim">
+                {t("Press")}
+              </Link>
+            </li>
           </ul>
         </div>
 

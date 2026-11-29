@@ -307,6 +307,48 @@ export type Database = {
           },
         ]
       }
+      press_items: {
+        Row: {
+          id: string
+          title: string
+          outlet: string
+          kind: string
+          url: string
+          published_on: string | null
+          summary: string | null
+          image_url: string | null
+          is_featured: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          outlet: string
+          kind?: string
+          url: string
+          published_on?: string | null
+          summary?: string | null
+          image_url?: string | null
+          is_featured?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          outlet?: string
+          kind?: string
+          url?: string
+          published_on?: string | null
+          summary?: string | null
+          image_url?: string | null
+          is_featured?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       journal_posts: {
         Row: {
           translations: Json
