@@ -866,6 +866,7 @@ export type Database = {
         Args: { p_token: string }
         Returns: {
           id: string
+          artwork_slug: string
           artwork_title: string
           artist_name: string | null
           name: string
