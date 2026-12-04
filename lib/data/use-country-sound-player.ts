@@ -46,17 +46,12 @@ export function useCountrySoundPlayer(enabled: boolean, synthCue: Cue) {
     return ctxRef.current;
   }, []);
 
-  // Preload uploaded sounds as soon as their URLs arrive.
+  // Sounds load on first play, not up front: preloading every country's clip
+  // downloaded ~37 MB on each homepage visit. After the first play a clip
+  // stays in cacheRef, and the browser and Vercel's CDN cache the file.
+  const urlsRef = useRef(urls);
   useEffect(() => {
-    const cache = cacheRef.current;
-    Object.entries(urls).forEach(([slug, url]) => {
-      if (cache.has(slug)) return;
-      const el = new Audio();
-      el.preload = "auto";
-      el.src = url;
-      el.load();
-      cache.set(slug, el);
-    });
+    urlsRef.current = urls;
   }, [urls]);
 
   const clearFade = (el: HTMLAudioElement) => {
@@ -157,7 +152,14 @@ export function useCountrySoundPlayer(enabled: boolean, synthCue: Cue) {
       if (!enabledRef.current) return;
       stop();
       const token = tokenRef.current;
-      const el = cacheRef.current.get(slug);
+      let el = cacheRef.current.get(slug);
+      const url = urlsRef.current[slug];
+      if (!el && url) {
+        el = new Audio();
+        el.preload = "auto";
+        el.src = url;
+        cacheRef.current.set(slug, el);
+      }
       if (el) {
         clearFade(el);
         el.volume = 0;

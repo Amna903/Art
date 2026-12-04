@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
+import { siteMediaUrl } from "@/lib/images/thumb-url";
 
 export type CountrySound = {
   country_slug: string;
@@ -10,8 +11,9 @@ export type CountrySound = {
 };
 
 /**
- * Fetch all uploaded country sounds and resolve signed URLs for the
- * private `country-sounds` bucket. Returns a map: slug -> playable URL.
+ * Fetch all uploaded country sounds. Returns a map: slug -> playable URL.
+ * The `country-sounds` bucket is public; URLs go through the Vercel-cached
+ * /media route (app/media) so Supabase serves each file about once.
  */
 export function useCountrySoundUrls() {
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -23,16 +25,12 @@ export function useCountrySoundUrls() {
         .from("country_sounds")
         .select("country_slug, audio_url");
       if (error || !data || data.length === 0) return;
-      const paths = data.map((r) => r.audio_url);
-      const { data: signed } = await supabase.storage
-        .from("country-sounds")
-        .createSignedUrls(paths, 60 * 60 * 6); // 6h
-      if (cancelled || !signed) return;
+      if (cancelled) return;
       const map: Record<string, string> = {};
-      data.forEach((row, i) => {
-        const s = signed[i];
-        if (s?.signedUrl) map[row.country_slug] = s.signedUrl;
-      });
+      for (const row of data) {
+        const { publicUrl } = supabase.storage.from("country-sounds").getPublicUrl(row.audio_url).data;
+        map[row.country_slug] = siteMediaUrl(publicUrl);
+      }
       setUrls(map);
     })();
     return () => {

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase/client";
+import { siteMediaUrl } from "@/lib/images/thumb-url";
 
 /**
  * One music player for the whole app (change brief, section 3).
@@ -92,7 +93,7 @@ async function fetchPlaylist(): Promise<Track[]> {
   return (rows ?? []).map((r) => ({
     url: /^https?:\/\//.test(r.audio_path)
       ? r.audio_path
-      : supabase.storage.from("gallery-music").getPublicUrl(r.audio_path).data.publicUrl,
+      : siteMediaUrl(supabase.storage.from("gallery-music").getPublicUrl(r.audio_path).data.publicUrl),
     title: r.title,
     country: r.country_slug,
   }));
