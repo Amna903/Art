@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
-import { siteMediaUrl } from "@/lib/images/thumb-url";
 
 export type CountrySound = {
   country_slug: string;
@@ -12,8 +11,9 @@ export type CountrySound = {
 
 /**
  * Fetch all uploaded country sounds. Returns a map: slug -> playable URL.
- * The `country-sounds` bucket is public; URLs go through the Vercel-cached
- * /media route (app/media) so Supabase serves each file about once.
+ * The `country-sounds` bucket is public, so these are stable public URLs the
+ * browser can cache. They are served by Supabase directly, not app/media,
+ * because Safari needs byte-range (206) responses to play audio.
  */
 export function useCountrySoundUrls() {
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -29,7 +29,7 @@ export function useCountrySoundUrls() {
       const map: Record<string, string> = {};
       for (const row of data) {
         const { publicUrl } = supabase.storage.from("country-sounds").getPublicUrl(row.audio_url).data;
-        map[row.country_slug] = siteMediaUrl(publicUrl);
+        map[row.country_slug] = publicUrl;
       }
       setUrls(map);
     })();
