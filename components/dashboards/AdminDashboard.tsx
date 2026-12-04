@@ -11,6 +11,7 @@ import { OrdersAdmin } from "./OrdersAdmin";
 import { PAYMENTS_ENABLED } from "@/lib/features";
 import { CollectionsAdmin } from "./CollectionsAdmin";
 import { PressAdmin } from "./PressAdmin";
+import { PriceVisibilityToggle } from "./PriceVisibilityToggle";
 import { CountrySoundsAdmin } from "./CountrySoundsAdmin";
 import { GalleryMusicAdmin } from "./GalleryMusicAdmin";
 import { HeroImagesAdmin } from "./HeroImagesAdmin";
@@ -247,6 +248,7 @@ export function AdminDashboard() {
         </section>
       ) : tab === "artworks" ? (
         <section>
+          <PriceVisibilityToggle />
           <ThumbnailBackfill />
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-widest text-on-surface-variant">

@@ -552,7 +552,7 @@ const pt: Record<string, string> = {
   "Edit artwork": "Editar obra",
   "Edit profile": "Editar perfil",
   "Every save runs an originality check against platform works and publicly indexed images.": "Cada gravação executa uma verificação de originalidade face às obras da plataforma e às imagens indexadas publicamente.",
-  "For the gallery's reference only — never shown publicly. Collectors always see \"Price Upon Request.\"": "Apenas para referência da galeria — nunca é mostrado publicamente. Os colecionadores veem sempre \"Preço Sob Consulta\".",
+  "Shown to collectors only when the gallery turns prices on. Otherwise they see \"Price Upon Request.\"": "Mostrado aos colecionadores apenas quando a galeria ativa os preços. Caso contrário, veem \"Preço Sob Consulta\".",
   "Image": "Imagem",
   "Image uploaded, but its URL could not be created: {value}": "Imagem carregada, mas não foi possível criar o respetivo URL: {value}",
   "JPG, PNG, or WebP. Drag and drop is not required.": "JPG, PNG ou WebP. Não é preciso arrastar e largar.",
@@ -1370,6 +1370,12 @@ const pt: Record<string, string> = {
   "Your review": "A sua avaliação",
   "Search countries": "Pesquisar países",
   "Skip to content": "Saltar para o conteúdo",
+  "Show artwork prices to visitors": "Mostrar os preços das obras aos visitantes",
+  "Prices are visible on artwork and artist pages.": "Os preços estão visíveis nas páginas das obras e dos artistas.",
+  "Prices are hidden. Visitors see “Price Upon Request”.": "Os preços estão ocultos. Os visitantes veem “Preço Sob Consulta”.",
+  "Prices shown": "Preços visíveis",
+  "Prices hidden": "Preços ocultos",
+  "Could not save. Please try again.": "Não foi possível guardar. Tente novamente.",
 };
 
 export default pt;

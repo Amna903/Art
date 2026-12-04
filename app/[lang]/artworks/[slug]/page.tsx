@@ -8,6 +8,8 @@ import { CertificateButton } from "@/components/artwork/CertificateButton";
 import { ReviewsSection } from "@/components/artwork/ReviewsSection";
 import { getArtworkBySlug, getArtworksByArtistSlug } from "@/lib/sanity/queries";
 import { getPublishedArtworkBySlug, listPublishedArtworks } from "@/lib/data/supabase-artists-cached";
+import { getPublicPrice } from "@/lib/data/artwork-prices";
+import { formatUsd } from "@/lib/i18n/translate";
 import { ARTWORKS as STATIC_ARTWORKS } from "@/lib/data/content";
 import { getArtistSlugByName } from "@/lib/data/artists";
 import Link from "@/components/i18n/Link";
@@ -184,6 +186,8 @@ export default async function ArtworkDetailPage({ params }: Props) {
     title, artist, artistSlug, medium, year, image, displayImage, imageAlt, artistBio, artistStatement, relatedWorks,
     artistAvatar, artistLocation, artistTechnique, dimensions, referenceNumber,
   } = await resolveArtwork(slug, lang, t);
+  // null while prices are hidden (decided in the database, never sent).
+  const price = await getPublicPrice(slug);
 
   // Structured data for search engines (schema.org VisualArtwork). "<" is
   // escaped so a title can't close the script tag.
@@ -298,7 +302,11 @@ export default async function ArtworkDetailPage({ params }: Props) {
 
           <div className="mb-10">
             <div className="mb-6">
-              <PriceUponRequest className="font-headline-sm text-headline-sm" />
+              {price !== null ? (
+                <p className="font-headline-sm text-headline-sm text-secondary">{formatUsd(price, lang)}</p>
+              ) : (
+                <PriceUponRequest className="font-headline-sm text-headline-sm" />
+              )}
             </div>
             <div className="flex flex-col gap-4">
               <RequestPriceButton

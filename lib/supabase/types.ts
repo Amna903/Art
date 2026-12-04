@@ -307,6 +307,12 @@ export type Database = {
           },
         ]
       }
+      site_settings: {
+        Row: { id: boolean; show_prices: boolean; updated_at: string }
+        Insert: { id?: boolean; show_prices?: boolean; updated_at?: string }
+        Update: { id?: boolean; show_prices?: boolean; updated_at?: string }
+        Relationships: []
+      }
       press_items: {
         Row: {
           id: string
@@ -823,6 +829,10 @@ export type Database = {
       }
     }
     Functions: {
+      public_artwork_prices: {
+        Args: { p_slugs: string[] }
+        Returns: { slug: string; price_usd: number }[]
+      }
       artwork_private_fields: {
         Args: { p_ids?: string[] | null; p_originality?: string[] | null }
         Returns: {

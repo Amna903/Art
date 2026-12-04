@@ -16,6 +16,8 @@ import Image from "next/image";
 import { ArtworkImage } from "@/components/ui/ArtworkImage";
 import { ArtistPhoto } from "@/components/artist/ArtistPhoto";
 import { getI18n } from "@/lib/i18n/server";
+import { getPublicPrices } from "@/lib/data/artwork-prices";
+import { formatUsd } from "@/lib/i18n/translate";
 import { localizePath, type Language } from "@/lib/i18n/config";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Translator } from "@/lib/i18n/translate";
@@ -181,6 +183,8 @@ export default async function ArtistProfilePage({ params, searchParams }: Props)
 
   const { artist, works } = resolved;
   const worksTotal = resolved.source === "supabase" ? resolved.worksTotal : works.length;
+  // Empty while prices are hidden (decided in the database, never sent).
+  const prices = await getPublicPrices(works.map((w) => w.slug));
   const directoryArtists = await getDirectoryArtists(lang);
   const country = artist.countrySlug ? getCountryBySlug(artist.countrySlug) : null;
   const heroImage =
@@ -349,7 +353,11 @@ export default async function ArtistProfilePage({ params, searchParams }: Props)
                 <p className="text-on-surface-variant">{t(w.medium ?? "Mixed media")}</p>
               </Link>
               <div className="flex justify-between items-center gap-4 mt-1">
-                <PriceUponRequest className="text-sm" />
+                {prices[w.slug] !== undefined ? (
+                  <span className="text-sm text-secondary">{formatUsd(prices[w.slug], lang)}</span>
+                ) : (
+                  <PriceUponRequest className="text-sm" />
+                )}
                 <RequestPriceButton
                   artworkSlug={w.slug}
                   artworkTitle={w.title}

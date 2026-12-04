@@ -552,7 +552,7 @@ const fr: Record<string, string> = {
   "Edit artwork": "Modifier l'œuvre",
   "Edit profile": "Modifier le profil",
   "Every save runs an originality check against platform works and publicly indexed images.": "Chaque enregistrement lance un contrôle d'originalité sur les œuvres de la plateforme et les images indexées publiquement.",
-  "For the gallery's reference only — never shown publicly. Collectors always see \"Price Upon Request.\"": "Pour référence interne uniquement — jamais affiché publiquement. Les collectionneurs voient toujours « Prix sur demande ».",
+  "Shown to collectors only when the gallery turns prices on. Otherwise they see \"Price Upon Request.\"": "Affiché aux collectionneurs uniquement lorsque la galerie active les prix. Sinon, ils voient « Prix sur demande ».",
   "Image": "Image",
   "Image uploaded, but its URL could not be created: {value}": "Image téléversée, mais son URL n'a pas pu être créée : {value}",
   "JPG, PNG, or WebP. Drag and drop is not required.": "JPG, PNG ou WebP. Le glisser-déposer n'est pas nécessaire.",
@@ -1530,6 +1530,12 @@ const fr: Record<string, string> = {
   "Your review": "Votre avis",
   "Search countries": "Rechercher des pays",
   "Skip to content": "Aller au contenu",
+  "Show artwork prices to visitors": "Afficher le prix des œuvres aux visiteurs",
+  "Prices are visible on artwork and artist pages.": "Les prix sont visibles sur les pages des œuvres et des artistes.",
+  "Prices are hidden. Visitors see “Price Upon Request”.": "Les prix sont masqués. Les visiteurs voient « Prix sur demande ».",
+  "Prices shown": "Prix affichés",
+  "Prices hidden": "Prix masqués",
+  "Could not save. Please try again.": "Impossible d'enregistrer. Veuillez réessayer.",
 };
 
 export default fr;

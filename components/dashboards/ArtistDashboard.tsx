@@ -402,7 +402,7 @@ export function ArtistDashboard({ userId }: { userId: string }) {
                     onChange={(v) => setEditing({ ...editing, price_usd: v ? Number(v) : 0 })}
  />
                   <p className="mt-1 text-small text-on-surface-variant">
-                    {t("For the gallery's reference only — never shown publicly. Collectors always see \"Price Upon Request.\"")}
+                    {t("Shown to collectors only when the gallery turns prices on. Otherwise they see \"Price Upon Request.\"")}
                   </p>
                 </div>
                 {mediumSelectValue === "Other" && (
