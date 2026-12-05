@@ -5,10 +5,22 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/types";
 import { ListRowSkeleton } from "@/components/ui/Skeleton";
+import { ShipItemPanel } from "./ShipItemPanel";
 
 type Order = Database["public"]["Tables"]["orders"]["Row"] & {
   stripe_checkout_session_id?: string | null;
-  order_items?: { id: string; artwork_id: string; price_usd: number; artworks: { title: string; slug: string } | null }[];
+  order_items?: {
+    id: string;
+    artwork_id: string;
+    price_usd: number;
+    carrier: string | null;
+    service: string | null;
+    tracking_code: string | null;
+    tracking_url: string | null;
+    label_url: string | null;
+    shipping_cost_usd: number | null;
+    artworks: { title: string; slug: string } | null;
+  }[];
 };
 type OrderStatus = Order["status"];
 // Written by the Stripe webhook when a payment completes.
@@ -29,12 +41,14 @@ export function OrdersAdmin() {
   const [loading, setLoading] = useState(true);
   // Abandoned checkouts are noise for day-to-day fulfilment.
   const [showAll, setShowAll] = useState(false);
+  // Order item whose shipping panel is open.
+  const [shipping, setShipping] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
     const { data } = await supabase
       .from("orders")
-      .select("*, order_items(id, artwork_id, price_usd, artworks(title, slug))")
+      .select("*, order_items(id, artwork_id, price_usd, carrier, service, tracking_code, tracking_url, label_url, shipping_cost_usd, artworks(title, slug))")
       .order("created_at", { ascending: false });
     setOrders((data as Order[]) ?? []);
     setLoading(false);
@@ -95,11 +109,38 @@ export function OrdersAdmin() {
                   </select>
                 </div>
 
-                <ul className="text-sm">
+                <ul className="text-sm space-y-2">
                   {o.order_items?.map((i) => (
-                    <li key={i.id} className="flex justify-between gap-3">
-                      <span>{i.artworks?.title ?? i.artwork_id.slice(0, 8)}</span>
-                      <span className="text-on-surface-variant">{formatUsd(Number(i.price_usd))}</span>
+                    <li key={i.id}>
+                      <div className="flex flex-wrap justify-between gap-3">
+                        <span>{i.artworks?.title ?? i.artwork_id.slice(0, 8)}</span>
+                        <span className="text-on-surface-variant">{formatUsd(Number(i.price_usd))}</span>
+                      </div>
+                      {i.tracking_code ? (
+                        <p className="text-xs text-on-surface-variant mt-1">
+                          {i.carrier} {i.service} · {t("Tracking")}:{" "}
+                          {i.tracking_url ? (
+                            <a href={i.tracking_url} target="_blank" rel="noreferrer" className="underline hover:text-secondary">{i.tracking_code}</a>
+                          ) : (
+                            i.tracking_code
+                          )}
+                          {i.shipping_cost_usd != null && ` · ${formatUsd(Number(i.shipping_cost_usd))}`}
+                          {i.label_url && (
+                            <>
+                              {" · "}
+                              <a href={i.label_url} target="_blank" rel="noreferrer" className="underline hover:text-secondary">{t("Print label")}</a>
+                            </>
+                          )}
+                        </p>
+                      ) : (o.status === "paid" || o.status === "shipped") ? (
+                        shipping === i.id ? (
+                          <ShipItemPanel orderItemId={i.id} onShipped={() => { setShipping(null); load(); }} />
+                        ) : (
+                          <button type="button" onClick={() => setShipping(i.id)} className="mt-1 text-xs uppercase tracking-widest underline text-on-surface-variant hover:text-secondary">
+                            {t("Ship with EasyPost")}
+                          </button>
+                        )
+                      ) : null}
                     </li>
                   ))}
                 </ul>

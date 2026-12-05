@@ -10,6 +10,7 @@ import { RequestPriceButton } from "@/components/enquiry/RequestPriceButton";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
 import { SaveButton } from "@/components/artwork/SaveButton";
 import { getI18n } from "@/lib/i18n/server";
+import { getPublicPrices } from "@/lib/data/artwork-prices";
 import type { Language } from "@/lib/i18n/config";
 import type { Translator } from "@/lib/i18n/translate";
 import { getCountryBySlug, getCountryDisplayName, normalizeCountrySlug } from "@/lib/data/africa";
@@ -116,6 +117,10 @@ export default async function CollectionDetailPage({ params }: Props) {
   const resolved = await resolveCollection(slug, lang, t);
   if (!resolved) notFound();
   const { collection, artworks } = resolved;
+  // Empty while prices are hidden (decided in the database, never sent).
+  const prices = await getPublicPrices(artworks.map((a) => a.slug));
+  const listed = Object.values(prices);
+  const priceFrom = listed.length ? Math.min(...listed) : null;
 
   return (
     <main className="max-w-container-max mx-auto px-gutter-page">
@@ -145,7 +150,7 @@ export default async function CollectionDetailPage({ params }: Props) {
           <Meta label={t("Artworks")} value={collection.artists ?? `${artworks.length}`} />
           <div>
             <p className="font-label-caps text-tiny uppercase text-primary/40">{t("Pricing")}</p>
-            <PriceUponRequest className="font-body-md text-primary" />
+            <PriceUponRequest className="font-body-md text-primary" price={priceFrom} from />
           </div>
         </div>
       </section>
@@ -201,7 +206,10 @@ export default async function CollectionDetailPage({ params }: Props) {
                     {[t(artwork.medium), artwork.year].filter(Boolean).join(" · ")}
                   </p>
                 </Link>
-                <div className="mt-4">
+                <div className="mt-4 flex items-center justify-between gap-4">
+                  {prices[artwork.slug] !== undefined && (
+                    <PriceUponRequest className="text-sm" price={prices[artwork.slug]} />
+                  )}
                   <RequestPriceButton
                     artworkSlug={artwork.slug}
                     artworkTitle={artwork.title}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Select } from "@/components/ui/Field";
+import { ParcelFields, parcelPayload } from "./ParcelFields";
 import { PUBLIC_ARTWORK_COLUMNS, withPrivateFields } from "@/lib/data/artwork-private";
 import { buttonClass } from "@/components/ui/Button";
 import { useRouter, useLanguage } from "@/lib/i18n";
@@ -293,6 +294,7 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
       year: artworkDraft.year ?? null,
       medium: mediumValue || null,
       dimensions: artworkDraft.dimensions?.trim() || null,
+      ...parcelPayload(artworkDraft),
       reference_number: artworkDraft.reference_number?.trim().toUpperCase() || null,
       country: selected.country,
       image_url: artworkDraft.image_url,
@@ -618,6 +620,7 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
                       value={artworkDraft.dimensions ?? ""}
                       onChange={(v) => setArtworkDraft({ ...artworkDraft, dimensions: v })}
  />
+                    <ParcelFields value={artworkDraft} onChange={(v) => setArtworkDraft({ ...artworkDraft, ...v })} />
                     <F
                       label={t("Reference number (e.g. NA-C1-001)")}
                       value={artworkDraft.reference_number ?? ""}

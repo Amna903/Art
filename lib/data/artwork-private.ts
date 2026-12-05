@@ -9,7 +9,7 @@ type ArtworkRow = Database["public"]["Tables"]["artworks"]["Row"];
  * among them; dashboards get those through artwork_private_fields().
  */
 export const PUBLIC_ARTWORK_COLUMNS =
-  "id, slug, title, description, year, medium, dimensions, country, image_url, thumb_base, status, artist_id, managed_artist_id, translations, reference_number, created_at, updated_at";
+  "id, slug, title, description, year, medium, dimensions, country, image_url, thumb_base, status, artist_id, managed_artist_id, translations, reference_number, created_at, updated_at, parcel_length_cm, parcel_width_cm, parcel_height_cm, parcel_weight_kg";
 
 export type PublicArtwork = Omit<
   ArtworkRow,

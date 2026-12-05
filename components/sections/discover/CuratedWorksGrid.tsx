@@ -4,6 +4,7 @@ import { useLanguage } from "@/lib/i18n";
 import { useMemo, useState } from "react";
 import { ArtworkImage } from "@/components/ui/ArtworkImage";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
+import { usePublicPrices } from "@/lib/data/use-public-prices";
 import { RequestPriceButton } from "@/components/enquiry/RequestPriceButton";
 
 export type CuratedWork = {
@@ -21,6 +22,7 @@ export type CuratedWork = {
 const PAGE_SIZE = 6;
 
 export function CuratedWorksGrid({ works }: { works: CuratedWork[] }) {
+  const prices = usePublicPrices(works.map((w) => w.id));
   const { t } = useLanguage();
   const [medium, setMedium] = useState("All");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -95,7 +97,7 @@ export function CuratedWorksGrid({ works }: { works: CuratedWork[] }) {
                 <div className="mt-4 flex items-center justify-between">
                   {w.price !== null ? (
                     <>
-                      <PriceUponRequest className="font-body-md" />
+                      <PriceUponRequest className="font-body-md" price={prices[w.id]} />
                       <RequestPriceButton
                         artworkSlug={w.id}
                         artworkTitle={w.title}

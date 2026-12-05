@@ -9,6 +9,7 @@ import Image from "next/image";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase/client";
+import { usePublicPrices } from "@/lib/data/use-public-prices";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
 import { RequestPriceButton } from "@/components/enquiry/RequestPriceButton";
 import { listSavedArtworks, unsaveArtwork, SAVED_ARTWORKS_EVENT, type SavedArtworkRow } from "@/lib/data/saved";
@@ -52,6 +53,8 @@ export default function AccountPage() {
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("Saved Artworks");
   const [saved, setSaved] = useState<SavedArtworkRow[]>([]);
+  // Empty while prices are hidden (decided in the database, never sent).
+  const prices = usePublicPrices(saved.map((w) => w.artwork_slug));
   const [followed, setFollowed] = useState<FollowedArtistRow[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -169,7 +172,7 @@ export default function AccountPage() {
                     </div>
                     <h3 className="font-headline-sm text-headline-sm text-primary mb-1">{w.artwork_title}</h3>
                     <div className="flex items-center justify-between mt-4">
-                      <PriceUponRequest className="text-sm" />
+                      <PriceUponRequest className="text-sm" price={prices[w.artwork_slug]} />
                       <RequestPriceButton
                         artworkSlug={w.artwork_slug}
                         artworkTitle={w.artwork_title}

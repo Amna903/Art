@@ -16,6 +16,10 @@ export type Database = {
     Tables: {
       artworks: {
         Row: {
+          parcel_length_cm: number | null
+          parcel_width_cm: number | null
+          parcel_height_cm: number | null
+          parcel_weight_kg: number | null
           translations: Json
           artist_id: string
           managed_artist_id: string | null
@@ -41,6 +45,10 @@ export type Database = {
           year: number | null
         }
         Insert: {
+          parcel_length_cm?: number | null
+          parcel_width_cm?: number | null
+          parcel_height_cm?: number | null
+          parcel_weight_kg?: number | null
           translations?: Json
           artist_id: string
           managed_artist_id?: string | null
@@ -66,6 +74,10 @@ export type Database = {
           year?: number | null
         }
         Update: {
+          parcel_length_cm?: number | null
+          parcel_width_cm?: number | null
+          parcel_height_cm?: number | null
+          parcel_weight_kg?: number | null
           translations?: Json
           artist_id?: string
           managed_artist_id?: string | null
@@ -307,6 +319,12 @@ export type Database = {
           },
         ]
       }
+      artist_pickup_addresses: {
+        Row: { user_id: string; name: string; company: string | null; phone: string; email: string | null; street1: string; street2: string | null; city: string; state: string | null; zip: string | null; country: string; updated_at: string }
+        Insert: { user_id: string; name: string; company?: string | null; phone: string; email?: string | null; street1: string; street2?: string | null; city: string; state?: string | null; zip?: string | null; country: string; updated_at?: string }
+        Update: { user_id?: string; name?: string; company?: string | null; phone?: string; email?: string | null; street1?: string; street2?: string | null; city?: string; state?: string | null; zip?: string | null; country?: string; updated_at?: string }
+        Relationships: []
+      }
       site_settings: {
         Row: { id: boolean; show_prices: boolean; updated_at: string }
         Insert: { id?: boolean; show_prices?: boolean; updated_at?: string }
@@ -408,6 +426,14 @@ export type Database = {
       }
       order_items: {
         Row: {
+          easypost_shipment_id: string | null
+          carrier: string | null
+          service: string | null
+          tracking_code: string | null
+          tracking_url: string | null
+          label_url: string | null
+          shipping_cost_usd: number | null
+          shipped_at: string | null
           artist_id: string
           artwork_id: string
           created_at: string
@@ -416,6 +442,14 @@ export type Database = {
           price_usd: number
         }
         Insert: {
+          easypost_shipment_id?: string | null
+          carrier?: string | null
+          service?: string | null
+          tracking_code?: string | null
+          tracking_url?: string | null
+          label_url?: string | null
+          shipping_cost_usd?: number | null
+          shipped_at?: string | null
           artist_id: string
           artwork_id: string
           created_at?: string
@@ -424,6 +458,14 @@ export type Database = {
           price_usd: number
         }
         Update: {
+          easypost_shipment_id?: string | null
+          carrier?: string | null
+          service?: string | null
+          tracking_code?: string | null
+          tracking_url?: string | null
+          label_url?: string | null
+          shipping_cost_usd?: number | null
+          shipped_at?: string | null
           artist_id?: string
           artwork_id?: string
           created_at?: string
@@ -829,6 +871,10 @@ export type Database = {
       }
     }
     Functions: {
+      public_collection_prices_from: {
+        Args: { p_slugs: string[] }
+        Returns: { slug: string; price_from: number }[]
+      }
       public_artwork_prices: {
         Args: { p_slugs: string[] }
         Returns: { slug: string; price_usd: number }[]

@@ -1,0 +1,77 @@
+import { NextResponse } from "next/server";
+import { adminServiceClient, buyerToAddress, validFromAddress } from "@/lib/shipping-admin";
+import { createShipment, easyPostKey, type EasyPostAddress } from "@/lib/easypost";
+
+export const runtime = "nodejs";
+
+// POST { orderItemId, from? } → EasyPost rates for shipping one sold artwork
+// from its artist's pickup address to the buyer. `from` (optional) replaces
+// the saved pickup address and is saved as the artist's address.
+export async function POST(req: Request) {
+  if (!easyPostKey()) return NextResponse.json({ error: "Shipping is not configured (EASYPOST_API_KEY)." }, { status: 501 });
+  const auth = await adminServiceClient(req);
+  if ("error" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const { db } = auth;
+
+  const body = (await req.json().catch(() => ({}))) as { orderItemId?: string; from?: Partial<EasyPostAddress> };
+  if (!body.orderItemId) return NextResponse.json({ error: "Missing order item." }, { status: 400 });
+
+  const { data: item } = await db
+    .from("order_items")
+    .select("id, order_id, artist_id, price_usd, tracking_code, artworks(title, reference_number, parcel_length_cm, parcel_width_cm, parcel_height_cm, parcel_weight_kg), orders(status, shipping_address)")
+    .eq("id", body.orderItemId)
+    .maybeSingle();
+  if (!item) return NextResponse.json({ error: "Order item not found." }, { status: 404 });
+  const order = item.orders as unknown as { status: string; shipping_address: unknown } | null;
+  const artwork = item.artworks as unknown as {
+    title: string; reference_number: string | null;
+    parcel_length_cm: number | null; parcel_width_cm: number | null; parcel_height_cm: number | null; parcel_weight_kg: number | null;
+  } | null;
+  if (item.tracking_code) return NextResponse.json({ error: "A label was already bought for this artwork." }, { status: 409 });
+  if (!order || !["paid", "shipped"].includes(order.status)) return NextResponse.json({ error: "Only paid orders can be shipped." }, { status: 409 });
+
+  const to = buyerToAddress(order.shipping_address);
+  if (!to) return NextResponse.json({ error: "The buyer's delivery address is missing." }, { status: 409 });
+
+  if (!artwork?.parcel_length_cm || !artwork.parcel_width_cm || !artwork.parcel_height_cm || !artwork.parcel_weight_kg) {
+    return NextResponse.json({ error: "Add the packed box size and weight to this artwork first." }, { status: 409 });
+  }
+
+  let from: EasyPostAddress | null = null;
+  if (body.from) {
+    if (!validFromAddress(body.from)) return NextResponse.json({ error: "Pickup address needs name, phone, street, city and country." }, { status: 400 });
+    from = { ...body.from, country: body.from.country.trim().toUpperCase() };
+    await db.from("artist_pickup_addresses").upsert({
+      user_id: item.artist_id,
+      name: from.name, company: from.company ?? null, phone: from.phone!, email: from.email ?? null,
+      street1: from.street1, street2: from.street2 ?? null, city: from.city, state: from.state ?? null,
+      zip: from.zip ?? null, country: from.country,
+    });
+  } else {
+    const { data: saved } = await db.from("artist_pickup_addresses").select("*").eq("user_id", item.artist_id).maybeSingle();
+    if (saved) from = saved;
+  }
+  if (!from) return NextResponse.json({ error: "The artist has no pickup address yet.", needsFrom: true }, { status: 409 });
+
+  try {
+    const shipment = await createShipment({
+      from,
+      to,
+      parcel: {
+        lengthCm: Number(artwork.parcel_length_cm), widthCm: Number(artwork.parcel_width_cm),
+        heightCm: Number(artwork.parcel_height_cm), weightKg: Number(artwork.parcel_weight_kg),
+      },
+      item: { title: artwork.title, valueUsd: Number(item.price_usd), reference: artwork.reference_number },
+    });
+    await db.from("order_items").update({ easypost_shipment_id: shipment.id }).eq("id", item.id);
+    const rates = [...(shipment.rates ?? [])].sort((a, b) => Number(a.rate) - Number(b.rate));
+    return NextResponse.json({
+      shipmentId: shipment.id,
+      from,
+      rates: rates.map((r) => ({ id: r.id, carrier: r.carrier, service: r.service, rate: r.rate, currency: r.currency, days: r.delivery_days })),
+      messages: (shipment.messages ?? []).map((m) => [m.carrier, m.message].filter(Boolean).join(": ")),
+    });
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Could not get rates." }, { status: 502 });
+  }
+}

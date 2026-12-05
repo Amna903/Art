@@ -3,6 +3,8 @@
 import { Input, Select } from "@/components/ui/Field";
 import { PUBLIC_ARTWORK_COLUMNS, withPrivateFields } from "@/lib/data/artwork-private";
 import { Modal } from "@/components/ui/Modal";
+import { ParcelFields, parcelPayload } from "./ParcelFields";
+import { PickupAddressEditor } from "./PickupAddressEditor";
 import { buttonClass } from "@/components/ui/Button";
 import { useCallback, useEffect, useState } from "react";
 import { useLanguage, useRouter } from "@/lib/i18n";
@@ -188,6 +190,7 @@ export function ArtistDashboard({ userId }: { userId: string }) {
       year: editing.year ?? null,
       medium: mediumValue || null,
       dimensions: editing.dimensions ?? null,
+      ...parcelPayload(editing),
       country: profile?.country ?? null,
       image_url: editing.image_url ?? "",
       status: (editing.status as Artwork["status"]) ?? "draft",
@@ -302,6 +305,8 @@ export function ArtistDashboard({ userId }: { userId: string }) {
         </div>
       </section>
 
+      <PickupAddressEditor userId={userId} />
+
       <section className="grid grid-cols-2 md:grid-cols-4 gap-6">
         <Stat label={t("Total works")} value={items.length} />
         <Stat label={t("Published")} value={published} />
@@ -394,6 +399,7 @@ export function ArtistDashboard({ userId }: { userId: string }) {
                   </Select>
                 </label>
                 <F label={t("Dimensions")} value={editing.dimensions ?? ""} onChange={(v) => setEditing({ ...editing, dimensions: v })} />
+                <ParcelFields value={editing} onChange={(v) => setEditing({ ...editing, ...v })} />
                 <div>
                   <F
                     label={t("Price (USD)")}

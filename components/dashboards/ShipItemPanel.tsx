@@ -1,0 +1,140 @@
+"use client";
+
+import { useState } from "react";
+import { useLanguage } from "@/lib/i18n";
+import { supabase } from "@/lib/supabase/client";
+import { buttonClass } from "@/components/ui/Button";
+import { F } from "./FormField";
+
+type Rate = { id: string; carrier: string; service: string; rate: string; currency: string; days: number | null };
+type From = { name: string; company?: string | null; phone: string; email?: string | null; street1: string; street2?: string | null; city: string; state?: string | null; zip?: string | null; country: string };
+
+const EMPTY_FROM: From = { name: "", phone: "", street1: "", city: "", country: "" };
+
+async function post<T>(path: string, body: unknown): Promise<T & { error?: string; needsFrom?: boolean }> {
+  const { data: { session } } = await supabase.auth.getSession();
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token ?? ""}` },
+    body: JSON.stringify(body),
+  });
+  return res.json().catch(() => ({ error: "Request failed." }));
+}
+
+/** Get EasyPost rates for one sold artwork and buy a label. */
+export function ShipItemPanel({ orderItemId, onShipped }: { orderItemId: string; onShipped: () => void }) {
+  const { t } = useLanguage();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [from, setFrom] = useState<From | null>(null);
+  const [editingFrom, setEditingFrom] = useState(false);
+  const [shipmentId, setShipmentId] = useState<string | null>(null);
+  const [rates, setRates] = useState<Rate[]>([]);
+  const [messages, setMessages] = useState<string[]>([]);
+  const [rateId, setRateId] = useState<string>("");
+  const [insure, setInsure] = useState(true);
+
+  const getRates = async (withFrom?: From) => {
+    setBusy(true);
+    setError(null);
+    const res = await post<{ shipmentId: string; from: From; rates: Rate[]; messages: string[] }>("/api/admin/shipping/rates", {
+      orderItemId,
+      from: withFrom,
+    });
+    setBusy(false);
+    if (res.error) {
+      setError(res.error);
+      if (res.needsFrom) {
+        setFrom(withFrom ?? EMPTY_FROM);
+        setEditingFrom(true);
+      }
+      return;
+    }
+    setFrom(res.from);
+    setEditingFrom(false);
+    setShipmentId(res.shipmentId);
+    setRates(res.rates);
+    setMessages(res.messages);
+    setRateId(res.rates[0]?.id ?? "");
+  };
+
+  const buy = async () => {
+    if (!shipmentId || !rateId) return;
+    setBusy(true);
+    setError(null);
+    const res = await post<{ tracking_code: string | null }>("/api/admin/shipping/buy", { orderItemId, shipmentId, rateId, insure });
+    setBusy(false);
+    if (res.error) return setError(res.error);
+    onShipped();
+  };
+
+  const set = (k: keyof From) => (v: string) => setFrom({ ...(from ?? EMPTY_FROM), [k]: v });
+
+  return (
+    <div className="mt-2 border border-primary/10 p-4 space-y-3 text-sm">
+      {editingFrom && from ? (
+        <div className="space-y-3">
+          <p className="text-xs uppercase tracking-widest text-on-surface-variant">{t("Artist pickup address")}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <F label={t("Name")} value={from.name} onChange={set("name")} />
+            <F label={t("Phone")} value={from.phone} onChange={set("phone")} />
+            <F label={t("Street address")} value={from.street1} onChange={set("street1")} />
+            <F label={t("Apartment, suite (optional)")} value={from.street2 ?? ""} onChange={set("street2")} />
+            <F label={t("City")} value={from.city} onChange={set("city")} />
+            <F label={t("State / region (optional)")} value={from.state ?? ""} onChange={set("state")} />
+            <F label={t("Postal code (optional)")} value={from.zip ?? ""} onChange={set("zip")} />
+            <F label={t("Country code (e.g. NG)")} value={from.country} onChange={set("country")} />
+          </div>
+          <button type="button" disabled={busy} onClick={() => getRates(from)} className={buttonClass({ size: "sm" })}>
+            {busy ? t("Loading…") : t("Save address & get rates")}
+          </button>
+        </div>
+      ) : !shipmentId ? (
+        <button type="button" disabled={busy} onClick={() => getRates()} className={buttonClass({ size: "sm" })}>
+          {busy ? t("Loading…") : t("Get shipping rates")}
+        </button>
+      ) : (
+        <div className="space-y-3">
+          {from && (
+            <p className="text-on-surface-variant">
+              {t("Ships from")}: {[from.name, from.street1, from.city, from.country].filter(Boolean).join(", ")}{" "}
+              <button type="button" className="underline hover:text-secondary" onClick={() => { setEditingFrom(true); setShipmentId(null); }}>
+                {t("Change")}
+              </button>
+            </p>
+          )}
+          {rates.length === 0 ? (
+            <p className="text-on-surface-variant">{t("No carrier offered a rate for this shipment.")}</p>
+          ) : (
+            <ul className="space-y-1">
+              {rates.map((r) => (
+                <li key={r.id}>
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name={`rate-${orderItemId}`} checked={rateId === r.id} onChange={() => setRateId(r.id)} />
+                    <span className="text-primary">{r.carrier} · {r.service}</span>
+                    <span className="ml-auto">{r.rate} {r.currency}</span>
+                    {r.days != null && <span className="text-on-surface-variant text-xs">{t("{n} days", { n: r.days })}</span>}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+          {messages.length > 0 && <p className="text-xs text-on-surface-variant">{messages.join(" · ")}</p>}
+          <label className="flex items-center gap-2 text-xs text-on-surface-variant">
+            <input type="checkbox" checked={insure} onChange={(e) => setInsure(e.target.checked)} />
+            {t("Insure for the sale price")}
+          </label>
+          <div className="flex gap-3">
+            <button type="button" disabled={busy || !rateId} onClick={buy} className={buttonClass({ size: "sm" })}>
+              {busy ? t("Buying…") : t("Buy label")}
+            </button>
+            <button type="button" disabled={busy} onClick={() => getRates()} className="text-xs underline text-on-surface-variant">
+              {t("Refresh rates")}
+            </button>
+          </div>
+        </div>
+      )}
+      {error && <p className="text-xs text-error">{t(error)}</p>}
+    </div>
+  );
+}

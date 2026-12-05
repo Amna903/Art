@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import Link from "@/components/i18n/Link";
 import Image from "next/image";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
+import { useCollectionPricesFrom } from "@/lib/data/use-public-prices";
 import { EditableImage } from "@/components/editing/EditableImage";
 import { COLLECTIONS, type Collection } from "@/lib/data/collections";
 import type { SupabaseCollection } from "@/lib/data/supabase-collections";
@@ -111,6 +112,8 @@ export function CollectionsView({
       return true;
     });
   }, [allItems, country, medium]);
+  // "From $X" per collection; empty while prices are hidden.
+  const pricesFrom = useCollectionPricesFrom(allItems.map((c) => c.slug));
 
   const resetAll = () => {
     setCountry("All");
@@ -235,7 +238,7 @@ export function CollectionsView({
                   <Meta label={t("Artists")} value={c.artists} />
                   <div>
                     <p className="font-label-caps text-tiny uppercase text-on-surface-variant/60 mb-1">{t("Price")}</p>
-                    <PriceUponRequest className="text-sm" />
+                    <PriceUponRequest className="text-sm" price={pricesFrom[c.slug]} from />
                   </div>
                 </div>
               </div>
@@ -285,7 +288,7 @@ export function CollectionsView({
                       <span className="font-label-caps text-small uppercase tracking-widest">
                         {c.artists}
                       </span>
-                      <PriceUponRequest className="text-small" />
+                      <PriceUponRequest className="text-small" price={pricesFrom[c.slug]} from />
                     </div>
                   </div>
                 </div>

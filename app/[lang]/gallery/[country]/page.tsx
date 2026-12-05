@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { getCountryDisplayName, markVisited, mockArtworkDescription, type CountryGallery, type MockArtwork } from "@/lib/data/africa";
 import { EnquiryModal } from "@/components/enquiry/EnquiryModal";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
+import { usePublicPrices } from "@/lib/data/use-public-prices";
 import { getCountryGalleryBySlug } from "@/lib/sanity/queries";
 import { toast } from "sonner";
 
@@ -46,7 +47,8 @@ function GalleryNotFound() {
 }
 
 function GalleryPage({ gallery }: { gallery: CountryGallery }) {
-  const { t, language } = useLanguage();
+  const { t, language, formatUsd } = useLanguage();
+  const prices = usePublicPrices(gallery.artworks.map((a) => a.id));
   const countryName = getCountryDisplayName(gallery.country, language);
   const roomTitle = (room: CountryGallery["rooms"][number]) => t(room.title);
   const roomSubtitle = (room: CountryGallery["rooms"][number]) => t(room.subtitle, room.vars);
@@ -283,7 +285,7 @@ function GalleryPage({ gallery }: { gallery: CountryGallery }) {
                           <p className="font-navigation text-sm uppercase truncate">{a.title}</p>
                           <p className="font-body-md text-xs opacity-70 truncate">{a.artist}</p>
                           <p className="font-label-caps text-micro tracking-widest mt-1 text-secondary">
-                            {a.price !== null ? t("PRICE UPON REQUEST") : t("FOR EXHIBITION ONLY")}
+                            {a.price === null ? t("FOR EXHIBITION ONLY") : prices[a.id] !== undefined ? formatUsd(prices[a.id]) : t("PRICE UPON REQUEST")}
                           </p>
                         </div>
                       </div>
@@ -369,7 +371,7 @@ function GalleryPage({ gallery }: { gallery: CountryGallery }) {
                 <div><dt className="font-label-caps text-micro tracking-widest opacity-60">{t("DIMENSIONS")}</dt><dd>{active.dimensions}</dd></div>
                 <div className="col-span-2"><dt className="font-label-caps text-micro tracking-widest opacity-60">{t("TECHNIQUE")}</dt><dd>{t(active.technique)}</dd></div>
                 <div className="col-span-2"><dt className="font-label-caps text-micro tracking-widest opacity-60">{t("PRICE")}</dt>
-                  <dd>{active.price !== null ? <PriceUponRequest /> : <span className="text-on-surface-variant">{t("For exhibition only")}</span>}</dd>
+                  <dd>{active.price !== null ? <PriceUponRequest price={prices[active.id]} /> : <span className="text-on-surface-variant">{t("For exhibition only")}</span>}</dd>
                 </div>
               </dl>
 

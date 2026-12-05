@@ -6,6 +6,8 @@ import Link from "@/components/i18n/Link";
 import { getArtistSlugByName } from "@/lib/data/artists";
 import { EnquiryModal } from "@/components/enquiry/EnquiryModal";
 import { useLanguage } from "@/lib/i18n";
+import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
+import { usePublicPrices } from "@/lib/data/use-public-prices";
 
 export type CollectorPick = {
   slug: string;
@@ -24,6 +26,7 @@ type CollectorPicksProps = {
 export function CollectorPicks({ picks }: CollectorPicksProps) {
   const [active, setActive] = useState<CollectorPick | null>(null);
   const { t } = useLanguage();
+  const prices = usePublicPrices(picks.map((p) => p.slug));
 
   return (
     <section className="py-section-gap px-gutter-page">
@@ -76,6 +79,9 @@ export function CollectorPicks({ picks }: CollectorPicksProps) {
                   </Link>
                 </div>
                 <div className="text-right shrink-0">
+                  {prices[pick.slug] !== undefined && (
+                    <PriceUponRequest className="block text-sm mb-1" price={prices[pick.slug]} />
+                  )}
                   <button
                     onClick={() => setActive(pick)}
                     className="font-navigation text-small uppercase tracking-widest text-secondary hover:text-primary border-b border-secondary/30 hover:border-primary transition-all pb-0.5"

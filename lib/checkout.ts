@@ -90,6 +90,8 @@ export async function startCheckout(req: Request, quoteTokens: string[], cancelP
     "metadata[order_id]": order.id,
   });
   if (auth.user.email) form.set("customer_email", auth.user.email);
+  // Carriers need a phone number for delivery (EasyPost labels).
+  form.set("phone_number_collection[enabled]", "true");
   // e.g. "GB,FR,US" — when set, Stripe collects a shipping address for those countries.
   (process.env.STRIPE_SHIPPING_COUNTRIES || "").split(",").map((c) => c.trim().toUpperCase()).filter(Boolean)
     .forEach((c, n) => form.set(`shipping_address_collection[allowed_countries][${n}]`, c));

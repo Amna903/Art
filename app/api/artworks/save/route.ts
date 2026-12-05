@@ -83,6 +83,11 @@ export async function POST(req: Request) {
       title: input.title.trim(),
       image_url: input.image_url.trim(),
       price_usd: Number(input.price_usd),
+      ...Object.fromEntries(
+        (["parcel_length_cm", "parcel_width_cm", "parcel_height_cm", "parcel_weight_kg"] as const)
+          .filter((k) => k in input)
+          .map((k) => [k, Number(input[k]) > 0 ? Number(input[k]) : null]),
+      ),
       slug: input.slug?.trim() || `${input.title.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${crypto.randomUUID().slice(0, 6)}`,
       status,
       image_phash: originality.phash,
