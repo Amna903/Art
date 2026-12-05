@@ -64,11 +64,16 @@ export async function POST(req: Request) {
       item: { title: artwork.title, valueUsd: Number(item.price_usd), reference: artwork.reference_number },
     });
     await db.from("order_items").update({ easypost_shipment_id: shipment.id }).eq("id", item.id);
+    const check = shipment.to_address?.verifications?.delivery;
+    const addressWarning = check && check.success === false
+      ? `The delivery address could not be verified${check.errors?.length ? `: ${check.errors.map((e) => e.message).join("; ")}` : ""}. Labels may be refused — check it with the buyer first.`
+      : null;
     const rates = [...(shipment.rates ?? [])].sort((a, b) => Number(a.rate) - Number(b.rate));
     return NextResponse.json({
       shipmentId: shipment.id,
       from,
       to,
+      addressWarning,
       rates: rates.map((r) => ({ id: r.id, carrier: r.carrier, service: r.service, rate: r.rate, currency: r.currency, days: r.delivery_days })),
       // Carriers that can't serve this route explain why; only worth showing
       // when nobody offered a rate.

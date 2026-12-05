@@ -1599,6 +1599,7 @@ const fr: Record<string, string> = {
   "Refresh tracking": "Actualiser le suivi",
   "Checking…": "Vérification…",
   "delivered": "livrée",
+  "Insure for the sale price (EasyPost covers up to $5,000)": "Assurer pour le prix de vente (EasyPost couvre jusqu'à 5 000 $)",
 };
 
 export default fr;

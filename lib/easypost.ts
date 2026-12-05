@@ -25,6 +25,7 @@ export type Shipment = {
   id: string;
   rates: Rate[];
   messages?: { carrier?: string; message: string }[];
+  to_address?: { verifications?: { delivery?: { success?: boolean; errors?: { message: string }[] } } } | null;
   tracking_code?: string | null;
   selected_rate?: Rate | null;
   postage_label?: { label_url?: string | null } | null;
@@ -47,7 +48,14 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json?.error?.message || `EasyPost error (${res.status}).`);
+  if (!res.ok) {
+    const message: string = json?.error?.message || `EasyPost error (${res.status}).`;
+    // What EasyPost says when the carrier rejects the delivery address.
+    if (/malformed syntax/i.test(message)) {
+      throw new Error("The carrier rejected the delivery address. Check the buyer's address (street, city, state and ZIP must match).");
+    }
+    throw new Error(message);
+  }
   return json as T;
 }
 
@@ -69,7 +77,8 @@ export function createShipment(opts: {
     shipment: {
       reference: item.reference || undefined,
       from_address: from,
-      to_address: to,
+      // Ask EasyPost to check the delivery address (result in to_address.verifications).
+      to_address: { ...to, verify: ["delivery"] },
       parcel: {
         length: +(parcel.lengthCm / CM_PER_IN).toFixed(1),
         width: +(parcel.widthCm / CM_PER_IN).toFixed(1),

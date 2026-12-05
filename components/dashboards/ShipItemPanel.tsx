@@ -32,13 +32,14 @@ export function ShipItemPanel({ orderItemId, onShipped }: { orderItemId: string;
   const [shipmentId, setShipmentId] = useState<string | null>(null);
   const [rates, setRates] = useState<Rate[]>([]);
   const [messages, setMessages] = useState<string[]>([]);
+  const [addressWarning, setAddressWarning] = useState<string | null>(null);
   const [rateId, setRateId] = useState<string>("");
   const [insure, setInsure] = useState(true);
 
   const getRates = async (withFrom?: From) => {
     setBusy(true);
     setError(null);
-    const res = await post<{ shipmentId: string; from: From; to: From; rates: Rate[]; messages: string[] }>("/api/admin/shipping/rates", {
+    const res = await post<{ shipmentId: string; from: From; to: From; rates: Rate[]; messages: string[]; addressWarning: string | null }>("/api/admin/shipping/rates", {
       orderItemId,
       from: withFrom,
     });
@@ -53,6 +54,7 @@ export function ShipItemPanel({ orderItemId, onShipped }: { orderItemId: string;
     }
     setFrom(res.from);
     setTo(res.to);
+    setAddressWarning(res.addressWarning);
     setEditingFrom(false);
     setShipmentId(res.shipmentId);
     setRates(res.rates);
@@ -110,6 +112,7 @@ export function ShipItemPanel({ orderItemId, onShipped }: { orderItemId: string;
               {t("Ships to")}: {[to.name, to.street1, to.street2, to.city, to.state, to.zip, to.country].filter(Boolean).join(", ")}
             </p>
           )}
+          {addressWarning && <p className="text-xs text-error">⚠ {addressWarning}</p>}
           {rates.length === 0 ? (
             <p className="text-on-surface-variant">{t("No carrier offered a rate for this shipment.")}</p>
           ) : (
@@ -129,7 +132,7 @@ export function ShipItemPanel({ orderItemId, onShipped }: { orderItemId: string;
           {messages.length > 0 && <p className="text-xs text-on-surface-variant">{messages.join(" · ")}</p>}
           <label className="flex items-center gap-2 text-xs text-on-surface-variant">
             <input type="checkbox" checked={insure} onChange={(e) => setInsure(e.target.checked)} />
-            {t("Insure for the sale price")}
+            {t("Insure for the sale price (EasyPost covers up to $5,000)")}
           </label>
           <div className="flex gap-3">
             <button type="button" disabled={busy || !rateId} onClick={buy} className={buttonClass({ size: "sm" })}>

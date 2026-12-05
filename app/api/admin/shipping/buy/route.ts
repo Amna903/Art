@@ -4,6 +4,10 @@ import { buyShipment, easyPostKey } from "@/lib/easypost";
 
 export const runtime = "nodejs";
 
+// EasyPost refuses insurance above this per parcel; higher-value works need
+// separate fine-art cover.
+const MAX_INSURANCE_USD = 5000;
+
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 // Best-effort tracking email to the buyer; a failure never undoes the label.
@@ -53,7 +57,7 @@ export async function POST(req: Request) {
   if (item.easypost_shipment_id !== body.shipmentId) return NextResponse.json({ error: "These rates are out of date. Get rates again." }, { status: 409 });
 
   try {
-    const shipment = await buyShipment(body.shipmentId, body.rateId, body.insure ? Number(item.price_usd) : undefined);
+    const shipment = await buyShipment(body.shipmentId, body.rateId, body.insure ? Math.min(Number(item.price_usd), MAX_INSURANCE_USD) : undefined);
     const rate = shipment.selected_rate;
     const label = {
       carrier: rate?.carrier ?? null,
