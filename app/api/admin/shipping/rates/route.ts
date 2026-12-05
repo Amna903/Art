@@ -68,8 +68,11 @@ export async function POST(req: Request) {
     return NextResponse.json({
       shipmentId: shipment.id,
       from,
+      to,
       rates: rates.map((r) => ({ id: r.id, carrier: r.carrier, service: r.service, rate: r.rate, currency: r.currency, days: r.delivery_days })),
-      messages: (shipment.messages ?? []).map((m) => [m.carrier, m.message].filter(Boolean).join(": ")),
+      // Carriers that can't serve this route explain why; only worth showing
+      // when nobody offered a rate.
+      messages: rates.length ? [] : (shipment.messages ?? []).map((m) => [m.carrier, m.message].filter(Boolean).join(": ")),
     });
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Could not get rates." }, { status: 502 });

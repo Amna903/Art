@@ -1415,6 +1415,7 @@ const es: Record<string, string> = {
   "This artwork is available on request only. Please request the price.": "Esta obra solo está disponible a consulta. Solicita el precio.",
   "Add to basket": "Añadir a la cesta",
   "View basket": "Ver cesta",
+  "Ships to": "Se envía a",
 };
 
 export default es;

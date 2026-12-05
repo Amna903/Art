@@ -27,6 +27,7 @@ export function ShipItemPanel({ orderItemId, onShipped }: { orderItemId: string;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [from, setFrom] = useState<From | null>(null);
+  const [to, setTo] = useState<From | null>(null);
   const [editingFrom, setEditingFrom] = useState(false);
   const [shipmentId, setShipmentId] = useState<string | null>(null);
   const [rates, setRates] = useState<Rate[]>([]);
@@ -37,7 +38,7 @@ export function ShipItemPanel({ orderItemId, onShipped }: { orderItemId: string;
   const getRates = async (withFrom?: From) => {
     setBusy(true);
     setError(null);
-    const res = await post<{ shipmentId: string; from: From; rates: Rate[]; messages: string[] }>("/api/admin/shipping/rates", {
+    const res = await post<{ shipmentId: string; from: From; to: From; rates: Rate[]; messages: string[] }>("/api/admin/shipping/rates", {
       orderItemId,
       from: withFrom,
     });
@@ -51,6 +52,7 @@ export function ShipItemPanel({ orderItemId, onShipped }: { orderItemId: string;
       return;
     }
     setFrom(res.from);
+    setTo(res.to);
     setEditingFrom(false);
     setShipmentId(res.shipmentId);
     setRates(res.rates);
@@ -101,6 +103,11 @@ export function ShipItemPanel({ orderItemId, onShipped }: { orderItemId: string;
               <button type="button" className="underline hover:text-secondary" onClick={() => { setEditingFrom(true); setShipmentId(null); }}>
                 {t("Change")}
               </button>
+            </p>
+          )}
+          {to && (
+            <p className="text-on-surface-variant">
+              {t("Ships to")}: {[to.name, to.street1, to.street2, to.city, to.state, to.zip, to.country].filter(Boolean).join(", ")}
             </p>
           )}
           {rates.length === 0 ? (
