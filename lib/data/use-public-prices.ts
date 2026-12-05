@@ -33,3 +33,28 @@ function usePrices(fn: "public_artwork_prices" | "public_collection_prices_from"
 
 export const usePublicPrices = (slugs: string[]) => usePrices("public_artwork_prices", slugs);
 export const useCollectionPricesFrom = (slugs: string[]) => usePrices("public_collection_prices_from", slugs);
+
+// The admin's switch itself, fetched once per page load and shared.
+let showPricesPromise: Promise<boolean> | null = null;
+function fetchShowPrices() {
+  if (!isSupabaseConfigured()) return Promise.resolve(false);
+  showPricesPromise ??= Promise.resolve(
+    supabase.from("site_settings").select("show_prices").maybeSingle(),
+  ).then(({ data }) => !!data?.show_prices, () => false);
+  return showPricesPromise;
+}
+
+/** Whether artwork prices are shown publicly (false until known). */
+export function useShowPrices(): boolean {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    fetchShowPrices().then((v) => {
+      if (!cancelled) setShow(v);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return show;
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { buttonClass } from "@/components/ui/Button";
+import { trackingLabel } from "@/lib/tracking-label";
 import { useLanguage } from "@/lib/i18n";
 import { getCountryDisplayName } from "@/lib/data/africa";
 import { useEffect, useState } from "react";
@@ -41,6 +42,14 @@ const DEFAULT_SAVED = [
 const TABS = ["Saved Artworks", "Followed Artists", "Order History"] as const;
 type Tab = (typeof TABS)[number];
 
+type OrderRow = {
+  id: string;
+  status: string;
+  total_usd: number;
+  created_at: string;
+  order_items: { id: string; price_usd: number; carrier: string | null; tracking_code: string | null; tracking_url: string | null; tracking_status: string | null; artworks: { title: string } | null }[];
+};
+
 type Enquiry = {
   id: string;
   artwork_title: string;
@@ -49,7 +58,7 @@ type Enquiry = {
 };
 
 export default function AccountPage() {
-  const { t, language, formatShortDate } = useLanguage();
+  const { t, language, formatShortDate, formatUsd } = useLanguage();
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("Saved Artworks");
   const [saved, setSaved] = useState<SavedArtworkRow[]>([]);
@@ -57,6 +66,7 @@ export default function AccountPage() {
   const prices = usePublicPrices(saved.map((w) => w.artwork_slug));
   const [followed, setFollowed] = useState<FollowedArtistRow[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refreshData = async () => {
@@ -71,6 +81,16 @@ export default function AccountPage() {
           .eq("user_id", user.id)
           .order("created_at", { ascending: false })
       : { data: [] };
+    // Paid orders and their shipping (tracking added when the label is bought).
+    const { data: orderData } = user
+      ? await supabase
+          .from("orders")
+          .select("id, status, total_usd, created_at, order_items(id, price_usd, carrier, tracking_code, tracking_url, tracking_status, artworks(title))")
+          .eq("buyer_id", user.id)
+          .in("status", ["paid", "shipped", "delivered", "completed"])
+          .order("created_at", { ascending: false })
+      : { data: [] };
+    setOrders((orderData as unknown as OrderRow[]) ?? []);
     setSaved(savedData);
     setFollowed(followedData);
     setEnquiries(enquiryData ?? []);
@@ -316,7 +336,52 @@ export default function AccountPage() {
 
       {tab === "Order History" && (
         <div className="space-y-8 max-w-4xl mx-auto">
-          
+          <div className="border border-primary/10 p-8 bg-surface-container-low">
+            <h3 className="font-headline-sm text-headline-sm text-primary mb-6">{t("My orders")}</h3>
+            {orders.length === 0 ? (
+              <p className="text-on-surface-variant text-sm">{t("No orders yet.")}</p>
+            ) : (
+              <ul className="space-y-6">
+                {orders.map((o) => (
+                  <li key={o.id} className="border-b border-primary/5 pb-5">
+                    <div className="flex flex-wrap items-baseline gap-3 mb-3 text-sm">
+                      <span className="font-mono text-xs text-on-surface-variant">#{o.id.slice(0, 8)}</span>
+                      <span className="text-on-surface-variant">{formatShortDate(o.created_at)}</span>
+                      <span className="uppercase tracking-widest text-xs text-secondary">{t(o.status)}</span>
+                      <span className="ml-auto text-primary">{formatUsd(Number(o.total_usd))}</span>
+                    </div>
+                    <ul className="space-y-2 text-sm">
+                      {o.order_items.map((i) => (
+                        <li key={i.id} className="flex flex-wrap justify-between gap-3">
+                          <span className="text-primary">{i.artworks?.title ?? t("Artwork")}</span>
+                          {i.tracking_code ? (
+                            <span className="text-on-surface-variant">
+                              {i.tracking_status && (
+                                <span className={`mr-2 uppercase tracking-widest text-xs ${i.tracking_status === "delivered" ? "text-green-700" : "text-secondary"}`}>
+                                  {t(trackingLabel(i.tracking_status))}
+                                </span>
+                              )}
+                              {i.carrier} · {t("Tracking")}:{" "}
+                              {i.tracking_url ? (
+                                <a href={i.tracking_url} target="_blank" rel="noreferrer" className="underline text-secondary hover:text-primary">
+                                  {i.tracking_code}
+                                </a>
+                              ) : (
+                                i.tracking_code
+                              )}
+                            </span>
+                          ) : (
+                            <span className="text-on-surface-variant">{t("Preparing for shipment")}</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
 
           <div className="border border-primary/10 p-8 bg-surface-container-low">
             <h3 className="font-headline-sm text-headline-sm text-primary mb-6">{t("Enquiries sent")}</h3>

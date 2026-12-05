@@ -28,23 +28,23 @@ export type Shipment = {
   tracking_code?: string | null;
   selected_rate?: Rate | null;
   postage_label?: { label_url?: string | null } | null;
-  tracker?: { public_url?: string | null } | null;
+  tracker?: { public_url?: string | null; status?: string | null; updated_at?: string | null } | null;
 };
 
 export function easyPostKey(): string | null {
   return process.env.EASYPOST_API_KEY || null;
 }
 
-async function call<T>(path: string, body: unknown): Promise<T> {
+async function call<T>(path: string, body?: unknown): Promise<T> {
   const key = easyPostKey();
   if (!key) throw new Error("Shipping is not configured (EASYPOST_API_KEY).");
   const res = await fetch(`${API}${path}`, {
-    method: "POST",
+    method: body === undefined ? "GET" : "POST",
     headers: {
       Authorization: `Basic ${Buffer.from(`${key}:`).toString("base64")}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json?.error?.message || `EasyPost error (${res.status}).`);
@@ -110,4 +110,9 @@ export function buyShipment(shipmentId: string, rateId: string, insureUsd?: numb
     rate: { id: rateId },
     ...(insureUsd && insureUsd > 0 ? { insurance: insureUsd.toFixed(2) } : {}),
   });
+}
+
+/** The shipment as EasyPost has it now, including its tracker's status. */
+export function getShipment(shipmentId: string): Promise<Shipment> {
+  return call<Shipment>(`/shipments/${encodeURIComponent(shipmentId)}`);
 }

@@ -5,6 +5,7 @@ import { PUBLIC_ARTWORK_COLUMNS, withPrivateFields } from "@/lib/data/artwork-pr
 import { Modal } from "@/components/ui/Modal";
 import { ParcelFields, parcelPayload } from "./ParcelFields";
 import { PickupAddressEditor } from "./PickupAddressEditor";
+import { ArtistShipments } from "./ArtistShipments";
 import { buttonClass } from "@/components/ui/Button";
 import { useCallback, useEffect, useState } from "react";
 import { useLanguage, useRouter } from "@/lib/i18n";
@@ -305,6 +306,7 @@ export function ArtistDashboard({ userId }: { userId: string }) {
         </div>
       </section>
 
+      <ArtistShipments userId={userId} />
       <PickupAddressEditor userId={userId} />
 
       <section className="grid grid-cols-2 md:grid-cols-4 gap-6">

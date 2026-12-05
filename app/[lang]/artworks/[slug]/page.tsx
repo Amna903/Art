@@ -321,7 +321,7 @@ export default async function ArtworkDetailPage({ params }: Props) {
                 artworkImage={image}
                 className={buttonClass(price !== null ? { full: true, variant: "secondary" } : { full: true })}
               >
-                {price !== null ? t("Ask about this work") : t("Request Price & Details")}
+                {t("Request Price & Details")}
               </RequestPriceButton>
               <p className="text-xs text-on-surface-variant text-center">
                 {t("Ships insured from origin to the US and worldwide.")}{" "}

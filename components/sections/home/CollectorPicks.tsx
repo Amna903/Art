@@ -7,7 +7,7 @@ import { getArtistSlugByName } from "@/lib/data/artists";
 import { EnquiryModal } from "@/components/enquiry/EnquiryModal";
 import { useLanguage } from "@/lib/i18n";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
-import { usePublicPrices } from "@/lib/data/use-public-prices";
+import { usePublicPrices, useShowPrices } from "@/lib/data/use-public-prices";
 
 export type CollectorPick = {
   slug: string;
@@ -27,6 +27,8 @@ export function CollectorPicks({ picks }: CollectorPicksProps) {
   const [active, setActive] = useState<CollectorPick | null>(null);
   const { t } = useLanguage();
   const prices = usePublicPrices(picks.map((p) => p.slug));
+  const priceShown = useShowPrices();
+  const enquireLabel = priceShown ? t("Enquire about artwork") : t("Request Price");
 
   return (
     <section className="py-section-gap px-gutter-page">
@@ -57,7 +59,7 @@ export function CollectorPicks({ picks }: CollectorPicksProps) {
                 {/* Subtle hover pill badge at bottom right instead of heavy full-image cover */}
                 <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
                   <span className="bg-primary text-on-primary text-tiny font-navigation uppercase tracking-widest px-4 py-2 shadow-lg">
-                    {t("Request Price")}
+                    {enquireLabel}
                   </span>
                 </div>
               </div>
@@ -86,7 +88,7 @@ export function CollectorPicks({ picks }: CollectorPicksProps) {
                     onClick={() => setActive(pick)}
                     className="font-navigation text-small uppercase tracking-widest text-secondary hover:text-primary border-b border-secondary/30 hover:border-primary transition-all pb-0.5"
                   >
-                    {t("Request Price")}
+                    {enquireLabel}
                   </button>
                 </div>
               </div>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLanguage } from "@/lib/i18n";
 import { EnquiryModal } from "./EnquiryModal";
+import { useShowPrices } from "@/lib/data/use-public-prices";
 
 type Props = {
   artworkSlug: string;
@@ -23,6 +24,8 @@ export function RequestPriceButton({
 }: Props) {
   const [open, setOpen] = useState(false);
   const { t } = useLanguage();
+  // With prices public, this is an enquiry, not a price request.
+  const priceShown = useShowPrices();
 
   return (
     <>
@@ -34,7 +37,7 @@ export function RequestPriceButton({
           "bg-primary text-on-primary font-navigation text-navigation uppercase tracking-widest py-4 px-8 hover:bg-secondary transition-colors duration-300"
         }
       >
-        {children ?? t("Request Price")}
+        {priceShown ? t("Enquire about artwork") : (children ?? t("Request Price"))}
       </button>
       <EnquiryModal
         open={open}

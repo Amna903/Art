@@ -1,6 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/lib/i18n";
+import { trackingLabel } from "@/lib/tracking-label";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/types";
@@ -19,6 +20,7 @@ type Order = Database["public"]["Tables"]["orders"]["Row"] & {
     tracking_url: string | null;
     label_url: string | null;
     shipping_cost_usd: number | null;
+    tracking_status: string | null;
     artworks: { title: string; slug: string } | null;
   }[];
 };
@@ -26,10 +28,11 @@ type OrderStatus = Order["status"];
 // Written by the Stripe webhook when a payment completes.
 type Buyer = { name?: string | null; email?: string | null; phone?: string | null; address?: Record<string, string | null> | null };
 
-const STATUSES: OrderStatus[] = ["pending", "paid", "shipped", "completed", "cancelled"] as OrderStatus[];
+const STATUSES: OrderStatus[] = ["pending", "paid", "shipped", "delivered", "completed", "cancelled"] as OrderStatus[];
 const STATUS_STYLE: Record<string, string> = {
   paid: "bg-green-600/10 text-green-700 border-green-600/30",
   shipped: "bg-secondary/10 text-secondary border-secondary/30",
+  delivered: "bg-green-700/10 text-green-800 border-green-700/30",
   completed: "bg-primary/10 text-primary border-primary/30",
   pending: "text-on-surface-variant border-primary/20",
   cancelled: "text-on-surface-variant/60 border-primary/10",
@@ -48,7 +51,7 @@ export function OrdersAdmin() {
     setLoading(true);
     const { data } = await supabase
       .from("orders")
-      .select("*, order_items(id, artwork_id, price_usd, carrier, service, tracking_code, tracking_url, label_url, shipping_cost_usd, artworks(title, slug))")
+      .select("*, order_items(id, artwork_id, price_usd, carrier, service, tracking_code, tracking_url, label_url, shipping_cost_usd, tracking_status, artworks(title, slug))")
       .order("created_at", { ascending: false });
     setOrders((data as Order[]) ?? []);
     setLoading(false);
@@ -57,6 +60,22 @@ export function OrdersAdmin() {
   useEffect(() => {
     load();
   }, []);
+
+  // Ask EasyPost for a parcel's latest status (the webhook normally does this).
+  const [refreshing, setRefreshing] = useState<string | null>(null);
+  const refreshTracking = async (orderItemId: string) => {
+    setRefreshing(orderItemId);
+    const { data: { session } } = await supabase.auth.getSession();
+    const res = await fetch("/api/admin/shipping/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token ?? ""}` },
+      body: JSON.stringify({ orderItemId }),
+    });
+    const body = await res.json().catch(() => ({}));
+    setRefreshing(null);
+    if (body.error) alert(t(body.error));
+    load();
+  };
 
   const setStatus = async (id: string, status: OrderStatus) => {
     await supabase.from("orders").update({ status }).eq("id", id);
@@ -118,6 +137,11 @@ export function OrdersAdmin() {
                       </div>
                       {i.tracking_code ? (
                         <p className="text-xs text-on-surface-variant mt-1">
+                          {i.tracking_status && (
+                            <span className={`mr-2 uppercase tracking-widest ${i.tracking_status === "delivered" ? "text-green-700" : "text-secondary"}`}>
+                              {t(trackingLabel(i.tracking_status))}
+                            </span>
+                          )}
                           {i.carrier} {i.service} · {t("Tracking")}:{" "}
                           {i.tracking_url ? (
                             <a href={i.tracking_url} target="_blank" rel="noreferrer" className="underline hover:text-secondary">{i.tracking_code}</a>
@@ -129,6 +153,14 @@ export function OrdersAdmin() {
                             <>
                               {" · "}
                               <a href={i.label_url} target="_blank" rel="noreferrer" className="underline hover:text-secondary">{t("Print label")}</a>
+                            </>
+                          )}
+                          {i.tracking_status !== "delivered" && (
+                            <>
+                              {" · "}
+                              <button type="button" onClick={() => refreshTracking(i.id)} disabled={refreshing === i.id} className="underline hover:text-secondary disabled:opacity-50">
+                                {refreshing === i.id ? t("Checking…") : t("Refresh tracking")}
+                              </button>
                             </>
                           )}
                         </p>

@@ -426,6 +426,8 @@ export type Database = {
       }
       order_items: {
         Row: {
+          tracking_status: string | null
+          delivered_at: string | null
           easypost_shipment_id: string | null
           carrier: string | null
           service: string | null
@@ -442,6 +444,8 @@ export type Database = {
           price_usd: number
         }
         Insert: {
+          tracking_status?: string | null
+          delivered_at?: string | null
           easypost_shipment_id?: string | null
           carrier?: string | null
           service?: string | null
@@ -458,6 +462,8 @@ export type Database = {
           price_usd: number
         }
         Update: {
+          tracking_status?: string | null
+          delivered_at?: string | null
           easypost_shipment_id?: string | null
           carrier?: string | null
           service?: string | null
@@ -955,7 +961,7 @@ export type Database = {
       originality_status: "unchecked" | "clear" | "review" | "blocked"
       enquiry_status: "new" | "contacted" | "quoted" | "closed"
       exhibition_status: "upcoming" | "current" | "past"
-      order_status: "pending" | "paid" | "shipped" | "completed" | "cancelled"
+      order_status: "pending" | "paid" | "shipped" | "delivered" | "completed" | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1087,7 +1093,7 @@ export const Constants = {
       artwork_status: ["draft", "pending_review", "blocked", "published", "sold", "archived"],
       originality_status: ["unchecked", "clear", "review", "blocked"],
       enquiry_status: ["new", "contacted", "quoted", "closed"],
-      order_status: ["pending", "paid", "shipped", "completed", "cancelled"],
+      order_status: ["pending", "paid", "shipped", "delivered", "completed", "cancelled"],
     },
   },
 } as const

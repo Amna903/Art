@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { getCountryDisplayName, markVisited, mockArtworkDescription, type CountryGallery, type MockArtwork } from "@/lib/data/africa";
 import { EnquiryModal } from "@/components/enquiry/EnquiryModal";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
-import { usePublicPrices } from "@/lib/data/use-public-prices";
+import { usePublicPrices, useShowPrices } from "@/lib/data/use-public-prices";
 import { getCountryGalleryBySlug } from "@/lib/sanity/queries";
 import { toast } from "sonner";
 
@@ -49,6 +49,7 @@ function GalleryNotFound() {
 function GalleryPage({ gallery }: { gallery: CountryGallery }) {
   const { t, language, formatUsd } = useLanguage();
   const prices = usePublicPrices(gallery.artworks.map((a) => a.id));
+  const priceShown = useShowPrices();
   const countryName = getCountryDisplayName(gallery.country, language);
   const roomTitle = (room: CountryGallery["rooms"][number]) => t(room.title);
   const roomSubtitle = (room: CountryGallery["rooms"][number]) => t(room.subtitle, room.vars);
@@ -382,7 +383,7 @@ function GalleryPage({ gallery }: { gallery: CountryGallery }) {
                   onClick={() => handleRequestPrice(active)}
                   className="bg-primary text-beige py-3 font-label-caps text-tiny tracking-widest hover:bg-secondary transition-colors"
                 >
-                  {active.price !== null ? t("REQUEST PRICE") : t("EXHIBITION ONLY")}
+                  {active.price === null ? t("EXHIBITION ONLY") : priceShown ? t("ENQUIRE ABOUT ARTWORK") : t("REQUEST PRICE")}
                 </button>
                 <Link
                   href="/artworks/ethereal-resilience"

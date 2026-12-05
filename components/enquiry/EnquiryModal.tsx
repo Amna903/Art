@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { submitEnquiry } from "@/lib/data/enquiries";
 import { richText } from "@/lib/i18n/rich";
 import { useLanguage } from "@/lib/i18n";
+import { useShowPrices } from "@/lib/data/use-public-prices";
 
 type Props = {
   open: boolean;
@@ -24,6 +25,8 @@ export function EnquiryModal({
   artworkImage,
 }: Props) {
   const { t } = useLanguage();
+  // Prices public: an acquisition enquiry rather than a price request.
+  const priceShown = useShowPrices();
   const [mounted, setMounted] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -180,9 +183,11 @@ export function EnquiryModal({
               <h3 id={ids.title} className="font-serif text-2xl mb-3 text-[#F0F0EE]">{t("Curatorial Request Sent")}</h3>
               <p className="text-[#B8B8B8] text-base leading-relaxed max-w-md mx-auto mb-8">
                 {richText(
-                  t(
-                    "Thank you, {name}. A member of our Senior Curatorial Team has received your inquiry for “{title}” and will respond directly to {email} within 24 business hours with pricing, provenance, and private acquisition details.",
-                  ),
+                  priceShown
+                    ? t("Thank you, {name}. A member of our Senior Curatorial Team has received your enquiry about “{title}” and will respond directly to {email} within 24 business hours with availability, provenance, acquisition and shipping details.")
+                    : t(
+                        "Thank you, {name}. A member of our Senior Curatorial Team has received your inquiry for “{title}” and will respond directly to {email} within 24 business hours with pricing, provenance, and private acquisition details.",
+                      ),
                   {
                     name: <strong className="text-[#F0F0EE] font-medium">{name}</strong>,
                     title: <span className="italic text-[#F0F0EE]">{artworkTitle}</span>,
@@ -216,10 +221,12 @@ export function EnquiryModal({
 
               <div className="mb-6">
                 <h4 className="text-lg font-medium text-[#F0F0EE] mb-2">
-                  {t("Request Pricing & Provenance")}
+                  {priceShown ? t("Artwork & Acquisition Enquiry") : t("Request Pricing & Provenance")}
                 </h4>
                 <p className="text-base text-[#B8B8B8] leading-relaxed">
-                  {t("Provide your contact details below to receive current availability, pricing guide, and shipping options.")}
+                  {priceShown
+                    ? t("Provide your contact details below to receive further information about this artwork, its availability, provenance, acquisition and shipping options.")
+                    : t("Provide your contact details below to receive current availability, pricing guide, and shipping options.")}
                 </p>
               </div>
 
@@ -303,7 +310,7 @@ export function EnquiryModal({
                     </>
                   ) : (
                     <>
-                      <span>{t("Submit Pricing Inquiry")}</span>
+                      <span>{priceShown ? t("Submit Enquiry") : t("Submit Pricing Inquiry")}</span>
                       <span className="material-symbols-outlined text-sm">arrow_forward</span>
                     </>
                   )}
