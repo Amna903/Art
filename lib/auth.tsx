@@ -40,8 +40,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setRole(null);
       return;
     }
-    const { data } = await supabase.from("user_roles").select("role").eq("user_id", uid);
-    if (!data || data.length === 0) {
+    const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", uid);
+    // A failed lookup (network blip, token mid-refresh) must not wipe a role
+    // we already know: keep it and try again on the next auth event.
+    if (error) {
+      console.warn("[auth] role lookup failed:", error.message);
+      return;
+    }
+    if (data.length === 0) {
       const targetUser = currentUser ?? user;
       const metaRole = (targetUser?.user_metadata?.role as AppRole) ?? null;
       if (metaRole && (metaRole === "artist" || metaRole === "client")) {
@@ -51,8 +57,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
       }
-    }
-    if (!data || data.length === 0) {
       setRole(null);
       return;
     }
@@ -67,16 +71,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    let currentId: string | undefined;
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      const nextId = s?.user?.id;
+      // Token refreshes hand us a new user object for the same person: keep
+      // the old one so pages keyed on `user` don't reload, and don't re-check
+      // the role.
+      if (nextId === currentId && event !== "USER_UPDATED") return;
+      currentId = nextId;
       setUser(s?.user ?? null);
-      setTimeout(() => loadRole(s?.user?.id, s?.user), 0);
+      if (!nextId) {
+        setRole(null);
+        return;
+      }
+      setLoading(true);
+      setTimeout(() => {
+        loadRole(nextId, s?.user).finally(() => setLoading(false));
+      }, 0);
     });
 
     supabase.auth.getSession().then(({ data }) => {
+      currentId = data.session?.user?.id;
       setSession(data.session);
       setUser(data.session?.user ?? null);
-      loadRole(data.session?.user?.id, data.session?.user).finally(() => setLoading(false));
+      loadRole(currentId, data.session?.user).finally(() => setLoading(false));
     });
 
     return () => sub.subscription.unsubscribe();
