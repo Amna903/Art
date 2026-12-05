@@ -1,5 +1,6 @@
 "use client";
 
+import { AnalyticsAdmin } from "./AnalyticsAdmin";
 import { useRouter, useLanguage } from "@/lib/i18n";
 import { PUBLIC_ARTWORK_COLUMNS, withPrivateFields } from "@/lib/data/artwork-private";
 import { useEffect, useState } from "react";
@@ -59,6 +60,7 @@ export function AdminDashboard() {
     | "hero images"
     | "represented artists"
     | "originality"
+    | "analytics"
   >("represented artists");
 
   const load = async (page = artworkPage) => {
@@ -160,6 +162,7 @@ export function AdminDashboard() {
             "press",
             "enquiries",
             "orders",
+            "analytics",
             "hero images",
             "gallery music",
             "country sounds",
@@ -331,6 +334,8 @@ export function AdminDashboard() {
         <EnquiriesAdmin />
       ) : tab === "orders" && PAYMENTS_ENABLED ? (
         <OrdersAdmin />
+      ) : tab === "analytics" ? (
+        <AnalyticsAdmin />
       ) : tab === "hero images" ? (
         <HeroImagesAdmin />
       ) : tab === "gallery music" ? (

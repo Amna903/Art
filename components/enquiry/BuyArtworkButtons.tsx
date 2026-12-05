@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useEffect, useState } from "react";
 import Link from "@/components/i18n/Link";
 import { buttonClass } from "@/components/ui/Button";
@@ -29,6 +30,7 @@ export function BuyArtworkButtons({ slug, title, artist, price }: { slug: string
   const buy = async () => {
     setBusy(true);
     setError("");
+    track({ type: "checkout_start" });
     const res = await fetch("/api/checkout/artwork", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },

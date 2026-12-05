@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { buttonClass } from "@/components/ui/Button";
 import { useEffect, useState } from "react";
 import Link from "@/components/i18n/Link";
@@ -27,6 +28,7 @@ export function BasketView() {
   const checkout = async () => {
     setBusy(true);
     setError("");
+    track({ type: "checkout_start" });
     const res = await fetch("/api/checkout/cart", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },

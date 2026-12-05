@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useId } from "react";
 import { createPortal } from "react-dom";
 import { submitEnquiry } from "@/lib/data/enquiries";
+import { track } from "@/lib/analytics";
 import { richText } from "@/lib/i18n/rich";
 import { useLanguage } from "@/lib/i18n";
 import { useShowPrices } from "@/lib/data/use-public-prices";
@@ -142,6 +143,7 @@ export function EnquiryModal({
     if (res.error) {
       setError(res.error);
     } else {
+      track({ type: "price_request", artworkSlug, artworkTitle, artistName });
       setSent(true);
     }
   };

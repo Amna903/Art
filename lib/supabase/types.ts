@@ -14,6 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      analytics_events: {
+        Row: {
+          id: number
+          created_at: string
+          type: string
+          visitor_id: string
+          is_returning: boolean
+          path: string | null
+          artwork_slug: string | null
+          artwork_title: string | null
+          artist_slug: string | null
+          artist_name: string | null
+          country: string | null
+          city: string | null
+          referrer_host: string | null
+          utm_source: string | null
+          utm_medium: string | null
+          utm_campaign: string | null
+        }
+        Insert: {
+          created_at?: string
+          type: string
+          visitor_id: string
+          is_returning?: boolean
+          path?: string | null
+          artwork_slug?: string | null
+          artwork_title?: string | null
+          artist_slug?: string | null
+          artist_name?: string | null
+          country?: string | null
+          city?: string | null
+          referrer_host?: string | null
+          utm_source?: string | null
+          utm_medium?: string | null
+          utm_campaign?: string | null
+        }
+        Update: Partial<Database["public"]["Tables"]["analytics_events"]["Insert"]>
+        Relationships: []
+      }
+      analytics_campaigns: {
+        Row: {
+          id: string
+          name: string
+          kind: "campaign" | "exhibition"
+          starts_on: string
+          ends_on: string
+          utm_campaign: string | null
+          notes: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          kind?: "campaign" | "exhibition"
+          starts_on: string
+          ends_on: string
+          utm_campaign?: string | null
+          notes?: string | null
+          created_at?: string
+        }
+        Update: Partial<Database["public"]["Tables"]["analytics_campaigns"]["Insert"]>
+        Relationships: []
+      }
       artworks: {
         Row: {
           parcel_length_cm: number | null
@@ -877,6 +940,14 @@ export type Database = {
       }
     }
     Functions: {
+      analytics_report: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_prune: {
+        Args: Record<string, never>
+        Returns: undefined
+      }
       public_collection_prices_from: {
         Args: { p_slugs: string[] }
         Returns: { slug: string; price_from: number }[]

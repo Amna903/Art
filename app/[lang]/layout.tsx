@@ -7,6 +7,7 @@ import { VisitCounter } from "@/components/layout/VisitCounter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CookieNotice } from "@/components/layout/CookieNotice";
+import { AnalyticsTracker } from "@/components/layout/AnalyticsTracker";
 import { ThemeScript } from "@/components/layout/ThemeScript";
 import { ENABLED_LOCALES, isPreviewLocale } from "@/lib/i18n/config";
 import { getDictionary, getT, resolveLang } from "@/lib/i18n/server";
@@ -109,6 +110,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
           <SiteFooter />
           <VisitCounter />
+          <AnalyticsTracker />
           <CookieNotice />
         </Providers>
       </body>

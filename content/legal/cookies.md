@@ -28,7 +28,9 @@ Cookies are small files stored on your device. "Local storage" is a related tech
 | `nua-visit-counted` | Session storage (essential) | Counts one anonymous visit per session for the visitor counter; no personal data | Until the tab is closed |
 | `nua_cookie_notice` | Local storage (essential) | Remembers that you closed this cookie notice | Until cleared |
 | [Google sign-in] | Third-party (essential for login) | Authentication when you use "Sign in with Google" | Per Google |
-| [Analytics — if added] | Analytics (non-essential) | Understand Site usage | [DURATION] |
+| `nua_vid`, `nua_seen` | Local storage (analytics) | Anonymous random visitor id and last-visit time, so we can count unique and returning visitors. First-party only; no IP address, name or email is stored; not shared with third parties. Declined via "Decline statistics" or the GPC signal | Until cleared; visit records deleted after 13 months |
+| `nua_session_returning`, `nua_utm` | Session storage (analytics) | Whether this visit is a return visit, and the campaign link (utm_…) you arrived from | Until the tab is closed |
+| `nua_analytics_off` | Local storage (essential) | Remembers that you declined statistics | Until cleared |
 
 > Complete/verify this table against your production build.
 
@@ -36,7 +38,7 @@ Cookies are small files stored on your device. "Local storage" is a related tech
 
 - **Strictly necessary** — required for the Site and sign-in to work. These cannot be switched off.
 - **Functional** — remember your choices (theme, saved works, language).
-- **Analytics / Marketing** — [only if you add them]. These require your consent where the law requires it.
+- **Analytics** — anonymous, first-party visit statistics (pages and artworks viewed, approximate country and city). You can decline them in the cookie notice. **Marketing** — none.
 
 ## 4. Your choices
 

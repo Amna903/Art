@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { buttonClass } from "@/components/ui/Button";
 import { useEffect, useState } from "react";
 import Link from "@/components/i18n/Link";
@@ -34,6 +35,7 @@ export function QuoteCheckoutButton({ quoteToken, item }: { quoteToken: string; 
   const checkout = async () => {
     setBusy(true);
     setError("");
+    track({ type: "checkout_start" });
     const res = await fetch("/api/checkout/quote", {
       method: "POST",
       headers: {

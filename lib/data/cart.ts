@@ -38,6 +38,9 @@ function save(cart: CartItem[]) {
 export function addToCart(item: CartItem) {
   const cart = getCart();
   if (cart.some((c) => cartKey(c) === cartKey(item))) return cart;
+  void import("@/lib/analytics").then(({ track }) =>
+    track({ type: "add_to_cart", artworkSlug: item.artworkSlug, artworkTitle: item.title, artistName: item.artist }),
+  );
   return save([...cart, item]);
 }
 

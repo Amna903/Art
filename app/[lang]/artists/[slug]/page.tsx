@@ -1,6 +1,7 @@
 import { buttonClass } from "@/components/ui/Button";
 import type { Metadata } from "next";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
+import { TrackView } from "@/components/layout/AnalyticsTracker";
 import { RequestPriceButton } from "@/components/enquiry/RequestPriceButton";
 import { FollowArtistButton } from "@/components/artist/FollowArtistButton";
 import { SaveArtistButton } from "@/components/artist/SaveArtistButton";
@@ -206,6 +207,7 @@ export default async function ArtistProfilePage({ params, searchParams }: Props)
 
   return (
     <main className="pt-24 md:pt-28">
+      <TrackView type="artist_view" artistSlug={artist.slug || slug} artistName={artist.name} />
       <section className="max-w-[1440px] mx-auto px-gutter-page grid grid-cols-12 gap-gutter relative">
         <div className="absolute top-1/3 left-0 w-full h-[1px] bg-secondary-container/20 -z-10 overflow-hidden">
           <div className="w-full h-full bg-gradient-to-r from-transparent via-secondary-container to-transparent animate-[pan_10s_linear_infinite]" />

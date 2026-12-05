@@ -1,5 +1,6 @@
 import { buttonClass } from "@/components/ui/Button";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
+import { TrackView } from "@/components/layout/AnalyticsTracker";
 import { RequestPriceButton } from "@/components/enquiry/RequestPriceButton";
 import { BuyArtworkButtons } from "@/components/enquiry/BuyArtworkButtons";
 import { PAYMENTS_ENABLED } from "@/lib/features";
@@ -208,6 +209,7 @@ export default async function ArtworkDetailPage({ params }: Props) {
   return (
     <main className="max-w-container-max mx-auto px-gutter-page pt-24 md:pt-28">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <TrackView type="artwork_view" artworkSlug={slug} artworkTitle={title} artistSlug={artistSlug} artistName={artist} />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
         <div className="lg:col-span-7 flex flex-col gap-6 relative gallery-lighting p-4">
           <div className="relative">
