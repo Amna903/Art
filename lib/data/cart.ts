@@ -1,9 +1,10 @@
-// Basket of admin-confirmed quotes, kept in localStorage. Only the quote token
-// matters at checkout — the server re-reads every price from the enquiry, so
-// the title/price here are for display only.
+// Basket kept in localStorage: admin-confirmed quotes (quoteToken) and, while
+// prices are public, artworks at their listed price (artworkSlug). The server
+// re-reads every price at checkout, so title/price here are for display only.
 
 export type CartItem = {
-  quoteToken: string;
+  quoteToken?: string;
+  artworkSlug?: string;
   title: string;
   artist: string | null;
   price: number;
@@ -12,11 +13,15 @@ export type CartItem = {
 const KEY = "nuart:basket";
 export const CART_EVENT = "nuart:cart-change";
 
+/** One artwork is in the basket at most once, whichever way it was added. */
+export const cartKey = (item: Pick<CartItem, "quoteToken" | "artworkSlug">) =>
+  item.quoteToken ? `quote:${item.quoteToken}` : `artwork:${item.artworkSlug}`;
+
 export function getCart(): CartItem[] {
   if (typeof window === "undefined") return [];
   try {
     const items = JSON.parse(localStorage.getItem(KEY) || "[]");
-    return Array.isArray(items) ? items : [];
+    return Array.isArray(items) ? items.filter((i) => i && (i.quoteToken || i.artworkSlug)) : [];
   } catch {
     return [];
   }
@@ -32,12 +37,12 @@ function save(cart: CartItem[]) {
 
 export function addToCart(item: CartItem) {
   const cart = getCart();
-  if (cart.some((c) => c.quoteToken === item.quoteToken)) return cart;
+  if (cart.some((c) => cartKey(c) === cartKey(item))) return cart;
   return save([...cart, item]);
 }
 
-export function removeFromCart(quoteToken: string) {
-  return save(getCart().filter((c) => c.quoteToken !== quoteToken));
+export function removeFromCart(key: string) {
+  return save(getCart().filter((c) => cartKey(c) !== key));
 }
 
 export function clearCart() {

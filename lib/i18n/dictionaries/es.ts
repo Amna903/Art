@@ -1410,6 +1410,11 @@ const es: Record<string, string> = {
   "Add address": "Añadir dirección",
   "Save address": "Guardar dirección",
   "From {price}": "Desde {price}",
+  "Ask about this work": "Preguntar por esta obra",
+  "Your basket is empty.": "Tu cesta está vacía.",
+  "This artwork is available on request only. Please request the price.": "Esta obra solo está disponible a consulta. Solicita el precio.",
+  "Add to basket": "Añadir a la cesta",
+  "View basket": "Ver cesta",
 };
 
 export default es;

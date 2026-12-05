@@ -6,7 +6,7 @@ import Link from "@/components/i18n/Link";
 import { useAuth } from "@/lib/auth";
 import { useLanguage } from "@/lib/i18n";
 import { formatUsd } from "@/lib/i18n/translate";
-import { getCart, removeFromCart, CART_EVENT, type CartItem } from "@/lib/data/cart";
+import { getCart, removeFromCart, cartKey, CART_EVENT, type CartItem } from "@/lib/data/cart";
 
 export function BasketView() {
   const { session, user } = useAuth();
@@ -30,7 +30,10 @@ export function BasketView() {
     const res = await fetch("/api/checkout/cart", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
-      body: JSON.stringify({ quoteTokens: items.map((i) => i.quoteToken) }),
+      body: JSON.stringify({
+        quoteTokens: items.map((i) => i.quoteToken).filter(Boolean),
+        artworkSlugs: items.map((i) => i.artworkSlug).filter(Boolean),
+      }),
     });
     const body = await res.json().catch(() => ({}));
     if (body.url) window.location.assign(body.url);
@@ -46,7 +49,7 @@ export function BasketView() {
       {items.length === 0 ? (
         <div className="text-center py-12">
           <p className="text-on-surface-variant mb-6">
-            {t("Your basket is empty. Artworks appear here once a curator has confirmed your price.")}
+            {t("Your basket is empty.")}
           </p>
           <Link href="/artists" className={buttonClass({})}>
             {t("Browse Artists")}
@@ -56,16 +59,16 @@ export function BasketView() {
         <>
           <ul className="border-t border-primary/10">
             {items.map((item) => (
-              <li key={item.quoteToken} className="flex items-center gap-4 py-5 border-b border-primary/10">
+              <li key={cartKey(item)} className="flex items-center gap-4 py-5 border-b border-primary/10">
                 <div className="min-w-0 flex-1">
-                  <Link href={`/quote/${item.quoteToken}`} className="font-medium text-primary hover:text-secondary">
+                  <Link href={item.quoteToken ? `/quote/${item.quoteToken}` : `/artworks/${item.artworkSlug}`} className="font-medium text-primary hover:text-secondary">
                     {item.title}
                   </Link>
                   {item.artist && <p className="text-sm text-on-surface-variant italic">{item.artist}</p>}
                 </div>
                 <span className="text-primary">{formatUsd(item.price, language)}</span>
                 <button
-                  onClick={() => removeFromCart(item.quoteToken)}
+                  onClick={() => removeFromCart(cartKey(item))}
                   aria-label={t("Remove")}
                   className="material-symbols-outlined text-on-surface-variant hover:text-secondary"
                 >

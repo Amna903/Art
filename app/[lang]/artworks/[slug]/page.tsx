@@ -1,6 +1,8 @@
 import { buttonClass } from "@/components/ui/Button";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
 import { RequestPriceButton } from "@/components/enquiry/RequestPriceButton";
+import { BuyArtworkButtons } from "@/components/enquiry/BuyArtworkButtons";
+import { PAYMENTS_ENABLED } from "@/lib/features";
 import { ZoomableImage } from "@/components/artwork/ZoomableImage";
 import { SaveButton } from "@/components/artwork/SaveButton";
 import { ShareButton } from "@/components/artwork/ShareButton";
@@ -309,14 +311,17 @@ export default async function ArtworkDetailPage({ params }: Props) {
               )}
             </div>
             <div className="flex flex-col gap-4">
+              {price !== null && PAYMENTS_ENABLED && (
+                <BuyArtworkButtons slug={slug} title={title} artist={artist} price={price} />
+              )}
               <RequestPriceButton
                 artworkSlug={slug}
                 artworkTitle={title}
                 artistName={artist}
                 artworkImage={image}
-                className={buttonClass({full: true})}
+                className={buttonClass(price !== null ? { full: true, variant: "secondary" } : { full: true })}
               >
-                {t("Request Price & Details")}
+                {price !== null ? t("Ask about this work") : t("Request Price & Details")}
               </RequestPriceButton>
               <p className="text-xs text-on-surface-variant text-center">
                 {t("Ships insured from origin to the US and worldwide.")}{" "}

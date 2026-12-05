@@ -1570,6 +1570,11 @@ const fr: Record<string, string> = {
   "Add address": "Ajouter une adresse",
   "Save address": "Enregistrer l'adresse",
   "From {price}": "À partir de {price}",
+  "Ask about this work": "Poser une question sur cette œuvre",
+  "Your basket is empty.": "Votre panier est vide.",
+  "This artwork is available on request only. Please request the price.": "Cette œuvre est disponible uniquement sur demande. Veuillez demander le prix.",
+  "Add to basket": "Ajouter au panier",
+  "View basket": "Voir le panier",
 };
 
 export default fr;
