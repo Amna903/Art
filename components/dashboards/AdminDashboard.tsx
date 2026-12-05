@@ -9,7 +9,7 @@ import type { Database } from "@/lib/supabase/types";
 import { pingRevalidate } from "@/lib/utils/revalidate";
 import { EnquiriesAdmin } from "./EnquiriesAdmin";
 import { OrdersAdmin } from "./OrdersAdmin";
-import { PAYMENTS_ENABLED } from "@/lib/features";
+import { ANALYTICS_TAB_ENABLED, PAYMENTS_ENABLED } from "@/lib/features";
 import { CollectionsAdmin } from "./CollectionsAdmin";
 import { PressAdmin } from "./PressAdmin";
 import { PriceVisibilityToggle } from "./PriceVisibilityToggle";
@@ -167,7 +167,7 @@ export function AdminDashboard() {
             "gallery music",
             "country sounds",
           ] as const
-        ).filter((name) => PAYMENTS_ENABLED || name !== "orders").map((name) => (
+        ).filter((name) => (PAYMENTS_ENABLED || name !== "orders") && (ANALYTICS_TAB_ENABLED || name !== "analytics")).map((name) => (
           <button
             key={name}
             onClick={() => setTab(name)}
@@ -334,7 +334,7 @@ export function AdminDashboard() {
         <EnquiriesAdmin />
       ) : tab === "orders" && PAYMENTS_ENABLED ? (
         <OrdersAdmin />
-      ) : tab === "analytics" ? (
+      ) : tab === "analytics" && ANALYTICS_TAB_ENABLED ? (
         <AnalyticsAdmin />
       ) : tab === "hero images" ? (
         <HeroImagesAdmin />
