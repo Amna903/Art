@@ -5,4 +5,4 @@ export const PAYMENTS_ENABLED = true;
 
 /** Shows the Analytics tab in the admin dashboard. Visits are still recorded
  * while it's off, so the history is there when it's switched back on. */
-export const ANALYTICS_TAB_ENABLED = false;
+export const ANALYTICS_TAB_ENABLED = true;
