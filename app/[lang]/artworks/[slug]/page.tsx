@@ -67,6 +67,8 @@ type ResolvedWork = {
   /** Admin-assigned reference (e.g. NA-C1-001); also printed on the certificate. */
   referenceNumber?: string | null;
   dimensions?: string | null;
+  provenance?: string | null;
+  signature?: string | null;
 };
 
 /**
@@ -121,6 +123,8 @@ async function resolveArtwork(slug: string, lang: Language, t: Translator): Prom
       artistTechnique: real.artistTechnique,
       dimensions: real.dimensions,
       referenceNumber: real.referenceNumber,
+      provenance: real.artistCountry,
+      signature: real.signature,
       relatedWorks: (await listPublishedArtworks({ lang, artistSlug: real.artistSlug, excludeSlug: slug, limit: 3 })).items
         .map((work) => ({
           slug: work.slug,
@@ -187,7 +191,7 @@ export default async function ArtworkDetailPage({ params }: Props) {
   const { lang, t } = await getI18n(params);
   const {
     title, artist, artistSlug, medium, year, image, displayImage, imageAlt, artistBio, artistStatement, relatedWorks,
-    artistAvatar, artistLocation, artistTechnique, dimensions, referenceNumber,
+    artistAvatar, artistLocation, artistTechnique, dimensions, referenceNumber, provenance, signature,
   } = await resolveArtwork(slug, lang, t);
   // null while prices are hidden (decided in the database, never sent).
   const price = await getPublicPrice(slug);
@@ -347,7 +351,19 @@ export default async function ArtworkDetailPage({ params }: Props) {
             </div>
             <div className="flex gap-6 items-center">
               <ShareButton artworkTitle={title} artistName={artist} />
-              <CertificateButton artworkTitle={title} artistName={artist} medium={t(medium)} year={year} referenceNumber={referenceNumber} artistBio={artistBio} artistSlug={artistSlug} />
+              <CertificateButton
+                artworkTitle={title}
+                artworkImage={displayImage ?? image}
+                artistName={artist}
+                provenance={provenance}
+                medium={t(medium)}
+                dimensions={dimensions}
+                year={year}
+                signature={signature}
+                referenceNumber={referenceNumber}
+                artistBio={artistBio}
+                artistSlug={artistSlug}
+              />
             </div>
           </div>
         </div>

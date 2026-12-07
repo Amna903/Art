@@ -74,8 +74,9 @@ export async function POST(req: Request) {
     delete submitted.id;
     if (!isAdmin) {
       delete submitted.managed_artist_id;
-      // Reference numbers are assigned by the admin only.
+      // Printed on the certificate, so set by the admin only.
       delete submitted.reference_number;
+      delete submitted.signature;
     }
     const payload: ArtworkInput = {
       ...submitted,

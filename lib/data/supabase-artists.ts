@@ -26,6 +26,8 @@ export type SupabaseArtwork = {
   dimensions: string | null;
   /** Admin-assigned reference (e.g. NA-C1-001), shown on the certificate. */
   referenceNumber: string | null;
+  /** Where the artist signed, e.g. "Signed lower right" (certificate). */
+  signature: string | null;
   /** Original upload (detail page zoom). */
   imageUrl: string;
   /** Pre-generated 1280px WebP for lists, cards and the 3D walls (640px
@@ -54,6 +56,7 @@ export type ArtworkRow = {
   description: string | null;
   dimensions: string | null;
   reference_number?: string | null;
+  signature?: string | null;
   image_url: string;
   thumb_base?: string | null;
   artist_id: string;
@@ -84,11 +87,11 @@ export type ManagedArtistRow = {
 };
 
 const ARTWORK_SELECT =
-  "id, slug, title, medium, year, country, description, dimensions, reference_number, image_url, thumb_base, artist_id, managed_artist_id, translations";
+  "id, slug, title, medium, year, country, description, dimensions, reference_number, signature, image_url, thumb_base, artist_id, managed_artist_id, translations";
 /** ARTWORK_SELECT without columns added by recent migrations, used when the
  * database has not had them applied yet (see selectPublishedArtworks). */
 const ARTWORK_SELECT_BASE =
-  "id, slug, title, medium, year, country, description, dimensions, image_url, thumb_base, artist_id, managed_artist_id, translations";
+  "id, slug, title, medium, year, country, description, dimensions, reference_number, image_url, thumb_base, artist_id, managed_artist_id, translations";
 
 /** Postgres "undefined_column" (42703), or PostgREST's schema-cache miss. */
 function isMissingColumn(error: { code?: string; message?: string } | null): boolean {
@@ -97,7 +100,7 @@ function isMissingColumn(error: { code?: string; message?: string } | null): boo
 
 /**
  * Published artworks with ARTWORK_SELECT, narrowed by `filter`. If a newer
- * column (reference_number) is not in the database yet, the query is retried
+ * column (signature) is not in the database yet, the query is retried
  * without it, so artwork pages and QR codes keep working while a migration is
  * pending instead of every work resolving to "not found".
  */
@@ -110,7 +113,7 @@ async function selectPublishedArtworks(
 ): Promise<{ data: ArtworkRow[] | null; error: QueryError }> {
   const first = await filter(publishedArtworks(ARTWORK_SELECT));
   if (!isMissingColumn(first.error)) return first as { data: ArtworkRow[] | null; error: QueryError };
-  console.warn("[Supabase] artworks.reference_number is missing — run the latest migrations. Falling back.");
+  console.warn("[Supabase] artworks.signature is missing — run the latest migrations. Falling back.");
   const retry = await filter(publishedArtworks(ARTWORK_SELECT_BASE));
   return retry as { data: ArtworkRow[] | null; error: QueryError };
 }
@@ -136,6 +139,7 @@ export function toArtwork(
       description,
       dimensions: row.dimensions ?? null,
       referenceNumber: row.reference_number?.trim() || null,
+    signature: row.signature?.trim() || null,
       imageUrl: row.image_url,
       thumbUrl: row.thumb_base ? siteThumbUrl(`${row.thumb_base}/1280.webp`) : null,
       artistId: managed.id,
@@ -160,6 +164,7 @@ export function toArtwork(
     description,
     dimensions: row.dimensions ?? null,
     referenceNumber: row.reference_number?.trim() || null,
+    signature: row.signature?.trim() || null,
     imageUrl: row.image_url,
     thumbUrl: row.thumb_base ? siteThumbUrl(`${row.thumb_base}/1280.webp`) : null,
     artistId: row.artist_id,

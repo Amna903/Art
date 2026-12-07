@@ -91,6 +91,7 @@ export type Database = {
           description: string | null
           dimensions: string | null
           reference_number: string | null
+          signature: string | null
           id: string
           image_phash: string | null
           image_url: string
@@ -120,6 +121,7 @@ export type Database = {
           description?: string | null
           dimensions?: string | null
           reference_number?: string | null
+          signature?: string | null
           id?: string
           image_phash?: string | null
           image_url?: string
@@ -149,6 +151,7 @@ export type Database = {
           description?: string | null
           dimensions?: string | null
           reference_number?: string | null
+          signature?: string | null
           id?: string
           image_phash?: string | null
           image_url?: string

@@ -1649,6 +1649,17 @@ const fr: Record<string, string> = {
   "After": "Après",
   "Decline statistics": "Refuser les statistiques",
   "We use essential browser storage to keep you signed in and remember your preferences, and anonymous visit statistics to improve the gallery. We don't use advertising cookies or share data with third parties.": "Nous utilisons le stockage essentiel du navigateur pour vous garder connecté et mémoriser vos préférences, ainsi que des statistiques de visite anonymes pour améliorer la galerie. Nous n’utilisons pas de cookies publicitaires et ne partageons pas de données avec des tiers.",
+  "Provenance": "Provenance",
+  "Signature": "Signature",
+  "Curator": "Commissaire",
+  "Issued by": "Délivré par",
+  "Date of issue": "Date de délivrance",
+  "Scan to verify": "Scanner pour vérifier",
+  "Signed lower right": "Signé en bas à droite",
+  "Signed lower left": "Signé en bas à gauche",
+  "Signed on the back": "Signé au dos",
+  "Signature (e.g. Signed lower right)": "Signature (ex. Signed lower right)",
+  "This certifies that the work described above is an original by the named artist, has been authenticated by the NUA-ARTE curatorial team, and is sold with full provenance documentation.": "Ceci certifie que l’œuvre décrite ci-dessus est un original de l’artiste nommé, qu’elle a été authentifiée par l’équipe curatoriale de NUA-ARTE et qu’elle est vendue avec une documentation complète de provenance.",
 };
 
 export default fr;

@@ -296,6 +296,7 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
       dimensions: artworkDraft.dimensions?.trim() || null,
       ...parcelPayload(artworkDraft),
       reference_number: artworkDraft.reference_number?.trim().toUpperCase() || null,
+      signature: artworkDraft.signature?.trim() || null,
       country: selected.country,
       image_url: artworkDraft.image_url,
       status: (artworkDraft.status as Artwork["status"]) ?? "published",
@@ -625,6 +626,11 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
                       label={t("Reference number (e.g. NA-C1-001)")}
                       value={artworkDraft.reference_number ?? ""}
                       onChange={(v) => setArtworkDraft({ ...artworkDraft, reference_number: v })}
+ />
+                    <F
+                      label={t("Signature (e.g. Signed lower right)")}
+                      value={artworkDraft.signature ?? ""}
+                      onChange={(v) => setArtworkDraft({ ...artworkDraft, signature: v })}
  />
                     <F
                       label={t("Price (USD, internal)")}
