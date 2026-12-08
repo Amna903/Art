@@ -40,12 +40,18 @@ function getLocalSavedArtworks(userId?: string | null): SavedArtworkRow[] {
   return [];
 }
 
+function notifyChanged() {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(SAVED_ARTWORKS_EVENT));
+}
+
+/** Only writes the local copy. Call notifyChanged() after a user action, never
+ * from listSavedArtworks(): pages reload the list on that event, so notifying
+ * while loading makes them re-query Supabase forever. */
 function setLocalSavedArtworks(items: SavedArtworkRow[], userId?: string | null) {
   if (typeof window === "undefined") return;
   try {
     const key = getStorageKey(userId);
     localStorage.setItem(key, JSON.stringify(items));
-    window.dispatchEvent(new CustomEvent(SAVED_ARTWORKS_EVENT, { detail: { items } }));
   } catch (err) {
     console.error("Error writing saved artworks to localStorage:", err);
   }
@@ -91,6 +97,7 @@ export async function saveArtwork(userId: string | undefined | null, input: Save
   if (!exists) {
     const updated = [newRow, ...localItems];
     setLocalSavedArtworks(updated, userId);
+    notifyChanged();
   }
 
   if (userId && isSupabaseConfigured()) {
@@ -122,6 +129,9 @@ export async function unsaveArtwork(userId: string | undefined | null, slug: str
       console.warn("Supabase delete error for saved_artworks:", e);
     }
   }
+
+  // After the delete, so a reload doesn't read the row back.
+  notifyChanged();
 
   return { error: null };
 }

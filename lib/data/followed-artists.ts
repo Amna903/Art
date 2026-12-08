@@ -42,12 +42,18 @@ function getLocalFollowedArtists(userId?: string | null): FollowedArtistRow[] {
   return [];
 }
 
+function notifyChanged() {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(FOLLOWED_ARTISTS_EVENT));
+}
+
+/** Only writes the local copy. Call notifyChanged() after a user action, never
+ * from listFollowedArtists(): pages reload the list on that event, so notifying
+ * while loading makes them re-query Supabase forever. */
 function setLocalFollowedArtists(items: FollowedArtistRow[], userId?: string | null) {
   if (typeof window === "undefined") return;
   try {
     const key = getStorageKey(userId);
     localStorage.setItem(key, JSON.stringify(items));
-    window.dispatchEvent(new CustomEvent(FOLLOWED_ARTISTS_EVENT, { detail: { items } }));
   } catch (err) {
     console.error("Error writing followed artists to localStorage:", err);
   }
@@ -94,6 +100,7 @@ export async function followArtist(userId: string | undefined | null, input: Fol
   if (!exists) {
     const updated = [newRow, ...localItems];
     setLocalFollowedArtists(updated, userId);
+    notifyChanged();
   }
 
   if (userId && isSupabaseConfigured()) {
@@ -126,6 +133,9 @@ export async function unfollowArtist(userId: string | undefined | null, slug: st
       console.warn("Supabase delete error for followed_artists:", e);
     }
   }
+
+  // After the delete, so a reload doesn't read the row back.
+  notifyChanged();
 
   return { error: null };
 }
