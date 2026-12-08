@@ -9,15 +9,33 @@ import { useLanguage, useRouter, useUnlocalizedPathname } from "@/lib/i18n";
 import { ThemeToggle } from "./ThemeToggle";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { BasketLink } from "./BasketLink";
+import type { SiteMenu } from "@/lib/data/available-works";
 
-const NAV = [
+type NavItem = { href: string; label: string; children?: { href: string; label: string }[] };
+
+/** Main menu in the client's order. Available Works and Exhibition Photos
+ * appear once the admin has added something to them. */
+function navItems(menu: SiteMenu): NavItem[] {
+  return [
   { href: "/artists", label: "Artists" },
   { href: "/virtual-gallery", label: "Virtual gallery" },
+  ...(menu.hasWorks
+      ? [{
+          href: "/available-works",
+          label: "Available Works",
+          children: [
+            ...menu.filters.map((f) => ({ href: `/available-works/${f.kind}/${f.slug}`, label: f.label })),
+            { href: "/available-works", label: "View All Available Works" },
+          ],
+        }]
+      : []),
   { href: "/collections", label: "Collections" },
   { href: "/exhibitions", label: "Exhibitions" },
+  ...(menu.hasPhotos ? [{ href: "/exhibition-photos", label: "Exhibition Photos" }] : []),
   { href: "/journal", label: "Journal" },
   { href: "/press", label: "Press" },
-] as const;
+  ];
+}
 
 function useScrolled(threshold = 24) {
   const [scrolled, setScrolled] = useState(false);
@@ -30,7 +48,11 @@ function useScrolled(threshold = 24) {
   return scrolled;
 }
 
-export function SiteHeader() {
+export function SiteHeader({ menu }: { menu: SiteMenu }) {
+  const nav = navItems(menu);
+  // The full menu is too wide to sit beside the logo and account buttons, so
+  // it gets its own line on desktop (the layout adds the matching space).
+  const twoRows = menu.hasWorks || menu.hasPhotos;
   const pathname = useUnlocalizedPathname();
   const { user, role, signOut } = useAuth();
   const { t } = useLanguage();
@@ -84,7 +106,7 @@ export function SiteHeader() {
       <nav
         className={`w-full px-4 sm:px-6 lg:px-8 max-w-container-max mx-auto transition-all duration-300 ${
           scrolled ? "py-2" : "py-3"
-        } flex items-center justify-between gap-4 lg:gap-8`}
+        } flex items-center justify-between gap-4 lg:gap-8 ${twoRows ? "lg:flex-wrap lg:gap-y-2" : ""}`}
       >
         {/* Left — logo */}
         <div className="flex items-center justify-start shrink-0">
@@ -103,9 +125,10 @@ export function SiteHeader() {
         </div>
 
         {/* Center — primary nav */}
-        <div className="hidden lg:flex items-center justify-center shrink-0 gap-3 xl:gap-6 2xl:gap-8">
-          {NAV.map((item) => {
-            const active = pathname === item.href;
+        <div className={`hidden lg:flex items-center justify-center shrink-0 gap-3 xl:gap-6 2xl:gap-8 ${twoRows ? "order-last w-full" : ""}`}>
+          {nav.map((item) => {
+            const active = pathname === item.href || (!!item.children && pathname.startsWith(`${item.href}/`));
+            if (item.children) return <NavDropdown key={item.label} item={item} active={active} pathname={pathname} />;
             return (
               <Link
                 key={item.label}
@@ -232,15 +255,17 @@ export function SiteHeader() {
       {mobileOpen && (
         <div id="mobile-menu" className="lg:hidden flex-1 overflow-y-auto overscroll-contain border-t border-[var(--brand-cinza)]/30 bg-[var(--brand-marfim)]">
           <div className="max-w-container-max mx-auto px-gutter-page py-6 flex flex-col gap-1">
-            {NAV.map((item) => {
+            {nav.flatMap((item) => [item, ...(item.children ?? []).map((c) => ({ ...c, sub: true }))]).map((item) => {
               const active = pathname === item.href;
+              const sub = "sub" in item;
               return (
                 <Link
                   key={item.label}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
                   className={
-                    "min-h-[44px] flex items-center font-navigation text-navigation uppercase tracking-widest transition-colors " +
+                    "min-h-[44px] flex items-center transition-colors " +
+                    (sub ? "pl-5 text-sm " : "font-navigation text-navigation uppercase tracking-widest ") +
                     (active ? "text-secondary" : "text-on-surface hover:text-secondary")
                   }
                 >
@@ -311,5 +336,53 @@ export function SiteHeader() {
         </div>
       )}
     </header>
+  );
+}
+
+/** Opens on hover, click or keyboard; closes on Esc, on leaving it and after choosing. */
+function NavDropdown({ item, active, pathname }: { item: NavItem; active: boolean; pathname: string }) {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  return (
+    <div
+      className="relative"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        // A mouse has already opened it by hovering, so a click keeps it open.
+        onClick={(e) => setOpen((v) => ((e.nativeEvent as PointerEvent).pointerType === "mouse" ? true : !v))}
+        className={
+          "flex items-center gap-1 whitespace-nowrap font-navigation text-navigation uppercase transition-colors duration-300 " +
+          (active ? "text-secondary" : "text-on-surface hover:text-secondary")
+        }
+      >
+        {t(item.label)}
+        <svg aria-hidden="true" viewBox="0 0 10 6" className={`h-1.5 w-2.5 transition-transform ${open ? "rotate-180" : ""}`}>
+          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+        </svg>
+      </button>
+      {open && (
+        <div className="absolute left-1/2 top-full -translate-x-1/2 pt-3">
+          <ul className="max-h-[70vh] min-w-60 overflow-y-auto border border-[var(--brand-cinza)]/40 bg-[var(--brand-marfim)] py-2 shadow-lg">
+            {item.children?.map((c, i, all) => (
+              <li key={c.href} className={i === all.length - 1 ? "mt-2 border-t border-[var(--brand-cinza)]/40 pt-2" : ""}>
+                <Link
+                  href={c.href}
+                  onClick={() => setOpen(false)}
+                  className={`block whitespace-nowrap px-5 py-2 text-sm hover:text-secondary ${pathname === c.href ? "text-secondary" : "text-on-surface"}`}
+                >
+                  {t(c.label)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }

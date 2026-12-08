@@ -11,6 +11,7 @@ import { CertificateButton } from "@/components/artwork/CertificateButton";
 import { ReviewsSection } from "@/components/artwork/ReviewsSection";
 import { getArtworkBySlug, getArtworksByArtistSlug } from "@/lib/sanity/queries";
 import { getPublishedArtworkBySlug, listPublishedArtworks } from "@/lib/data/supabase-artists-cached";
+import { getSaleDetails } from "@/lib/data/available-works";
 import { getPublicPrice } from "@/lib/data/artwork-prices";
 import { formatUsd } from "@/lib/i18n/translate";
 import { ARTWORKS as STATIC_ARTWORKS } from "@/lib/data/content";
@@ -49,6 +50,8 @@ type RelatedWork = {
 };
 
 type ResolvedWork = {
+  /** Database id; only for works managed in the dashboard. */
+  id?: string;
   title: string;
   artist: string;
   artistSlug: string;
@@ -107,6 +110,7 @@ async function resolveArtwork(slug: string, lang: Language, t: Translator): Prom
   const real = await getPublishedArtworkBySlug(slug, lang);
   if (real) {
     return {
+      id: real.id,
       title: real.title,
       artist: real.artistName,
       artistSlug: real.artistSlug || getArtistSlugByName(real.artistName),
@@ -190,11 +194,13 @@ export default async function ArtworkDetailPage({ params }: Props) {
   const { slug } = await params;
   const { lang, t } = await getI18n(params);
   const {
-    title, artist, artistSlug, medium, year, image, displayImage, imageAlt, artistBio, artistStatement, relatedWorks,
+    id, title, artist, artistSlug, medium, year, image, displayImage, imageAlt, artistBio, artistStatement, relatedWorks,
     artistAvatar, artistLocation, artistTechnique, dimensions, referenceNumber, provenance, signature,
   } = await resolveArtwork(slug, lang, t);
   // null while prices are hidden (decided in the database, never sent).
-  const price = await getPublicPrice(slug);
+  const [price, sale] = await Promise.all([getPublicPrice(slug), id ? getSaleDetails(id) : null]);
+  // Delivery must be confirmed first: an enquiry instead of checkout.
+  const requestOnly = sale?.is_listed === true && sale.purchase_mode === "request";
 
   // Structured data for search engines (schema.org VisualArtwork). "<" is
   // escaped so a title can't close the script tag.
@@ -220,6 +226,9 @@ export default async function ArtworkDetailPage({ params }: Props) {
             <ZoomableImage src={image} displaySrc={displayImage} alt={imageAlt} />
             <SaveButton artworkSlug={slug} artworkTitle={title} artistName={artist} artworkImage={image} />
           </div>
+          {sale?.detail_image_url && (
+            <ZoomableImage src={sale.detail_image_url} alt={t("Detail of {title}", { title })} />
+          )}
           {relatedWorks.length > 0 && (
             <div className="flex gap-4">
               {relatedWorks.map((work) => (
@@ -317,20 +326,21 @@ export default async function ArtworkDetailPage({ params }: Props) {
               )}
             </div>
             <div className="flex flex-col gap-4">
-              {price !== null && PAYMENTS_ENABLED && (
-                <BuyArtworkButtons slug={slug} title={title} artist={artist} price={price} />
+              {price !== null && PAYMENTS_ENABLED && !requestOnly && (
+                <BuyArtworkButtons slug={slug} title={title} artist={artist} price={price} buyLabel={sale?.is_listed ? t("Purchase this work") : undefined} />
               )}
               <RequestPriceButton
                 artworkSlug={slug}
                 artworkTitle={title}
                 artistName={artist}
                 artworkImage={image}
-                className={buttonClass(price !== null ? { full: true, variant: "secondary" } : { full: true })}
+                className={buttonClass(price !== null && !requestOnly ? { full: true, variant: "secondary" } : { full: true })}
+                label={requestOnly ? t("Request to purchase") : undefined}
               >
                 {t("Request Price & Details")}
               </RequestPriceButton>
               <p className="text-xs text-on-surface-variant text-center">
-                {t("Ships insured from origin to the US and worldwide.")}{" "}
+                {sale?.shipping_note?.trim() || t("Ships insured from origin to the US and worldwide.")}{" "}
                 <Link href="/shipping" className="underline hover:text-secondary">{t("Shipping")}</Link>
                 {" · "}
                 <Link href="/returns" className="underline hover:text-secondary">{t("Returns")}</Link>

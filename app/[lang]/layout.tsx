@@ -11,6 +11,7 @@ import { AnalyticsTracker } from "@/components/layout/AnalyticsTracker";
 import { ThemeScript } from "@/components/layout/ThemeScript";
 import { ENABLED_LOCALES, isPreviewLocale } from "@/lib/i18n/config";
 import { getDictionary, getT, resolveLang } from "@/lib/i18n/server";
+import { getSiteMenu } from "@/lib/data/available-works";
 import { SITE_URL } from "@/lib/site";
 
 // Brand fonts, self-hosted by next/font instead of a render-blocking Google
@@ -88,6 +89,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const lang = resolveLang((await params).lang);
   const dictionary = await getDictionary(lang);
   const t = await getT(lang);
+  const menu = await getSiteMenu(lang);
 
   return (
     <html
@@ -106,8 +108,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           >
             {t("Skip to content")}
           </a>
-          <SiteHeader />
-          <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
+          <SiteHeader menu={menu} />
+          <main id="main-content" tabIndex={-1} className={`flex-1 outline-none ${menu.hasWorks || menu.hasPhotos ? "lg:pt-8" : ""}`}>{children}</main>
           <SiteFooter />
           <VisitCounter />
           <AnalyticsTracker />

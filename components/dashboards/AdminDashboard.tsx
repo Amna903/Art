@@ -11,6 +11,8 @@ import { EnquiriesAdmin } from "./EnquiriesAdmin";
 import { OrdersAdmin } from "./OrdersAdmin";
 import { ANALYTICS_TAB_ENABLED, PAYMENTS_ENABLED } from "@/lib/features";
 import { CollectionsAdmin } from "./CollectionsAdmin";
+import { AvailableWorksAdmin } from "./AvailableWorksAdmin";
+import { ExhibitionPhotosAdmin } from "./ExhibitionPhotosAdmin";
 import { PressAdmin } from "./PressAdmin";
 import { PriceVisibilityToggle } from "./PriceVisibilityToggle";
 import { CountrySoundsAdmin } from "./CountrySoundsAdmin";
@@ -52,6 +54,8 @@ export function AdminDashboard() {
     | "users"
     | "artworks"
     | "collections"
+    | "available works"
+    | "exhibition photos"
     | "press"
     | "enquiries"
     | "orders"
@@ -159,6 +163,8 @@ export function AdminDashboard() {
             "users",
             "artworks",
             "collections",
+            "available works",
+            "exhibition photos",
             "press",
             "enquiries",
             "orders",
@@ -328,6 +334,10 @@ export function AdminDashboard() {
         </section>
       ) : tab === "collections" ? (
         <CollectionsAdmin />
+      ) : tab === "available works" ? (
+        <AvailableWorksAdmin />
+      ) : tab === "exhibition photos" ? (
+        <ExhibitionPhotosAdmin />
       ) : tab === "press" ? (
         <PressAdmin />
       ) : tab === "enquiries" ? (

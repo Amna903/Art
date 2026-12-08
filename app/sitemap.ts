@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { LOCALES, REVIEWED, localizePath } from "@/lib/i18n/config";
+import { getSiteMenu } from "@/lib/data/available-works";
 import { listPublishedArtworks, getRealArtists } from "@/lib/data/supabase-artists-cached";
 
 export const revalidate = 3600;
@@ -19,12 +20,15 @@ function entry(path: string, lastModified?: Date): MetadataRoute.Sitemap[number]
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [artworks, artists] = await Promise.all([
+  const [artworks, artists, menu] = await Promise.all([
     listPublishedArtworks({ lang: "en", limit: 5000 }).then((p) => p.items).catch(() => []),
     getRealArtists("en").catch(() => []),
+    getSiteMenu("en").catch(() => null),
   ]);
   return [
     ...STATIC_PATHS.map((p) => entry(p)),
+    ...(menu?.hasWorks ? [entry("/available-works")] : []),
+    ...(menu?.hasPhotos ? [entry("/exhibition-photos")] : []),
     ...artists.map((a) => entry(`/artists/${a.slug}`)),
     ...artworks.map((w) => entry(`/artworks/${w.slug}`)),
   ];

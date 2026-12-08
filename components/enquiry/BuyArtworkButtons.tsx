@@ -12,7 +12,7 @@ import { addToCart, cartKey, getCart, CART_EVENT } from "@/lib/data/cart";
  * Buy now / Add to basket at the listed price. Rendered only when the server
  * sent a price (prices public); checkout re-reads the price from the database.
  */
-export function BuyArtworkButtons({ slug, title, artist, price }: { slug: string; title: string; artist: string | null; price: number }) {
+export function BuyArtworkButtons({ slug, title, artist, price, buyLabel }: { slug: string; title: string; artist: string | null; price: number; buyLabel?: string }) {
   const { session, user } = useAuth();
   const { t } = useLanguage();
   const [busy, setBusy] = useState(false);
@@ -49,11 +49,11 @@ export function BuyArtworkButtons({ slug, title, artist, price }: { slug: string
       <div className="grid grid-cols-2 gap-3">
         {user ? (
           <button type="button" onClick={buy} disabled={busy} className={buttonClass({ full: true })}>
-            {busy ? t("Opening secure checkout…") : t("Buy now")}
+            {busy ? t("Opening secure checkout…") : (buyLabel ?? t("Buy now"))}
           </button>
         ) : (
           <Link href={`/auth?next=${encodeURIComponent(`/artworks/${slug}`)}`} className={buttonClass({ full: true })}>
-            {t("Sign in to purchase")}
+            {buyLabel ?? t("Sign in to purchase")}
           </Link>
         )}
         {inBasket ? (

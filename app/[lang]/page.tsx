@@ -11,6 +11,7 @@ import { getDirectoryArtists } from "@/lib/data/directory";
 import { normalizeCountrySlug } from "@/lib/data/africa";
 import { getCountryCounts, getMostRequestedArtworks, listPublishedArtworks } from "@/lib/data/supabase-artists-cached";
 import type { SupabaseArtwork } from "@/lib/data/supabase-artists";
+import { getSiteMenu } from "@/lib/data/available-works";
 import { getPageBlocks } from "@/lib/data/pageBlocks";
 import { getSiteHero } from "@/lib/data/site-heroes";
 import { getSiteVisits } from "@/lib/data/site-stats";
@@ -34,7 +35,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const lang = resolveLang((await params).lang);
   // Counts come from a GROUP BY in the database and the picks from a 6-row
   // query — the homepage never loads the catalogue.
-  const [mostRequested, newest, countryCounts, directoryArtists, blocks, siteHero, visits] =
+  const [mostRequested, newest, countryCounts, directoryArtists, blocks, siteHero, visits, menu] =
     await Promise.all([
       getMostRequestedArtworks(6, lang),
       listPublishedArtworks({ lang, limit: 6 }),
@@ -43,6 +44,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       getPageBlocks("home", lang),
       getSiteHero("home", lang),
       getSiteVisits(),
+      getSiteMenu(lang),
     ]);
 
   // Countries represent the distinct nations the artists are associated with
@@ -75,7 +77,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <Hero blocks={blocks} siteHero={siteHero} />
+      <Hero blocks={blocks} siteHero={siteHero} showAvailable={menu.hasWorks} />
       <HomeIntro />
       <FeaturedArtists />
       <ThreadDivider />

@@ -38,7 +38,7 @@ function readHero(blocks: PageBlocks): HeroContent {
  * translated page is saved for that language only; the title always stays as
  * entered (it is English in every language).
  */
-export function Hero({ blocks, siteHero }: { blocks: PageBlocks; siteHero: SiteHero | null }) {
+export function Hero({ blocks, siteHero, showAvailable }: { blocks: PageBlocks; siteHero: SiteHero | null; showAvailable: boolean }) {
   const { t } = useLanguage();
   const { role } = useAuth();
   const [editing, setEditing] = useState(false);
@@ -94,12 +94,22 @@ export function Hero({ blocks, siteHero }: { blocks: PageBlocks; siteHero: SiteH
               <span className="block">{t(hero.subLine2)}</span>
             </p>
 
+            <div className="mt-7 flex flex-wrap gap-3">
+            {showAvailable && (
+              <Link
+                href="/available-works"
+                className="inline-flex items-center justify-center border border-[var(--nua-charcoal)] bg-[var(--nua-charcoal)] px-6 py-2.5 font-display text-base text-[var(--nua-white)] transition-colors hover:border-[var(--nua-red-poster)] hover:bg-[var(--nua-red-poster)] dark:border-[var(--nua-white)] dark:bg-[var(--nua-white)] dark:text-[var(--nua-charcoal)]"
+              >
+                {t("View Available Works")}
+              </Link>
+            )}
             <Link
               href={hero.ctaHref || "/artists"}
-              className="mt-7 inline-flex items-center justify-center border border-[var(--nua-charcoal)] px-6 py-2.5 font-display text-base text-[var(--nua-charcoal)] transition-colors hover:bg-[var(--nua-charcoal)] hover:text-[var(--nua-white)] dark:border-[var(--nua-white)]/85 dark:text-[var(--nua-white)] dark:hover:bg-[var(--nua-white)] dark:hover:text-[var(--nua-charcoal)]"
+              className="inline-flex items-center justify-center border border-[var(--nua-charcoal)] px-6 py-2.5 font-display text-base text-[var(--nua-charcoal)] transition-colors hover:bg-[var(--nua-charcoal)] hover:text-[var(--nua-white)] dark:border-[var(--nua-white)]/85 dark:text-[var(--nua-white)] dark:hover:bg-[var(--nua-white)] dark:hover:text-[var(--nua-charcoal)]"
             >
               {t(hero.ctaLabel)}
             </Link>
+            </div>
           </div>
         </div>
 

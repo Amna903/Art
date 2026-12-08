@@ -35,10 +35,10 @@ const PAGE_BLOCK_PATHS: Record<string, string> = {
 // Full Route Cache (ISR) is separate from Data Cache (unstable_cache tags).
 // Busting the tag alone leaves prerendered HTML stale — also revalidate paths.
 const PATHS_BY_TAG: Record<string, string[]> = {
-  artworks: ["/", "/artists", "/artworks", "/collections", "/search", "/discover", "/virtual-gallery"],
-  collections: ["/", "/collections", "/discover"],
+  artworks: ["/", "/artists", "/artworks", "/collections", "/search", "/discover", "/virtual-gallery", "/available-works"],
+  collections: ["/", "/collections", "/discover", "/available-works"],
   "journal-posts": ["/", "/journal", "/discover"],
-  exhibitions: ["/", "/exhibitions", "/discover"],
+  exhibitions: ["/", "/exhibitions", "/discover", "/available-works", "/exhibition-photos"],
   "page-blocks": ["/", "/journal", "/exhibitions", "/discover"],
   press: ["/press"],
   "site-heroes": ["/", "/virtual-gallery", "/exhibitions", "/about", "/discover"],

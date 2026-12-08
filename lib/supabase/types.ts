@@ -397,6 +397,102 @@ export type Database = {
         Update: { id?: boolean; show_prices?: boolean; updated_at?: string }
         Relationships: []
       }
+      exhibition_events: {
+        Row: {
+          id: string
+          slug: string
+          title: string
+          menu_label: string
+          jump_label: string
+          city: string
+          event_date: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          slug: string
+          title: string
+          menu_label: string
+          jump_label: string
+          city: string
+          event_date: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          slug?: string
+          title?: string
+          menu_label?: string
+          jump_label?: string
+          city?: string
+          event_date?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      exhibition_photos: {
+        Row: {
+          id: string
+          event_id: string
+          image_url: string
+          thumb_url: string
+          credit: string
+          is_lead: boolean
+          position: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          event_id: string
+          image_url: string
+          thumb_url: string
+          credit: string
+          is_lead?: boolean
+          position?: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          event_id?: string
+          image_url?: string
+          thumb_url?: string
+          credit?: string
+          is_lead?: boolean
+          position?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
+      available_works: {
+        Row: {
+          artwork_id: string
+          is_listed: boolean
+          detail_image_url: string | null
+          event_ids: string[]
+          purchase_mode: "purchase" | "request"
+          shipping_note: string | null
+          created_at: string
+        }
+        Insert: {
+          artwork_id: string
+          is_listed?: boolean
+          detail_image_url?: string | null
+          event_ids?: string[]
+          purchase_mode?: "purchase" | "request"
+          shipping_note?: string | null
+          created_at?: string
+        }
+        Update: {
+          artwork_id?: string
+          is_listed?: boolean
+          detail_image_url?: string | null
+          event_ids?: string[]
+          purchase_mode?: "purchase" | "request"
+          shipping_note?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       press_items: {
         Row: {
           id: string
