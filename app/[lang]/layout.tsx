@@ -109,7 +109,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             {t("Skip to content")}
           </a>
           <SiteHeader menu={menu} />
-          <main id="main-content" tabIndex={-1} className={`flex-1 outline-none ${menu.hasWorks || menu.hasPhotos ? "lg:pt-8" : ""}`}>{children}</main>
+          <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
           <SiteFooter />
           <VisitCounter />
           <AnalyticsTracker />

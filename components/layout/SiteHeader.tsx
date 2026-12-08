@@ -50,12 +50,11 @@ function useScrolled(threshold = 24) {
 
 export function SiteHeader({ menu }: { menu: SiteMenu }) {
   const nav = navItems(menu);
-  // The full menu is too wide to sit beside the logo and account buttons, so
-  // it gets its own line on desktop (the layout adds the matching space).
-  const twoRows = menu.hasWorks || menu.hasPhotos;
   const pathname = useUnlocalizedPathname();
   const { user, role, signOut } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  // Longer menu words: sign out becomes a small link under Dashboard.
+  const compactAccount = language !== "en";
   const router = useRouter();
   const scrolled = useScrolled();
   // The homepage hero is a dark full-bleed image, so the header stays solid
@@ -100,13 +99,13 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${shellClass} ${
         // Open mobile menu: the header grows to the full screen so nothing behind shows through.
-        mobileOpen ? "max-lg:h-[100dvh] max-lg:flex max-lg:flex-col" : ""
+        mobileOpen ? "max-xl:h-[100dvh] max-xl:flex max-xl:flex-col" : ""
       }`}
     >
       <nav
-        className={`w-full px-4 sm:px-6 lg:px-8 max-w-container-max mx-auto transition-all duration-300 ${
+        className={`w-full px-4 sm:px-6 lg:px-8 max-w-[1560px] mx-auto transition-all duration-300 ${
           scrolled ? "py-2" : "py-3"
-        } flex items-center justify-between gap-4 lg:gap-8 ${twoRows ? "lg:flex-wrap lg:gap-y-2" : ""}`}
+        } flex items-center justify-between gap-4 2xl:gap-8`}
       >
         {/* Left — logo */}
         <div className="flex items-center justify-start shrink-0">
@@ -125,7 +124,7 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
         </div>
 
         {/* Center — primary nav */}
-        <div className={`hidden lg:flex items-center justify-center shrink-0 gap-3 xl:gap-6 2xl:gap-8 ${twoRows ? "order-last w-full" : ""}`}>
+        <div className="hidden xl:flex items-center justify-center shrink-0 gap-3 min-[1400px]:gap-4 2xl:gap-5">
           {nav.map((item) => {
             const active = pathname === item.href || (!!item.children && pathname.startsWith(`${item.href}/`));
             if (item.children) return <NavDropdown key={item.label} item={item} active={active} pathname={pathname} />;
@@ -134,7 +133,7 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
                 key={item.label}
                 href={item.href}
                 className={
-                  "relative whitespace-nowrap font-navigation text-navigation uppercase transition-colors duration-300 " +
+                  "relative whitespace-nowrap font-navigation text-[11px] leading-5 tracking-[0.03em] min-[1400px]:text-xs min-[1400px]:tracking-[0.05em] uppercase transition-colors duration-300 " +
                   (active ? "text-secondary" : "text-on-surface hover:text-secondary")
                 }
               >
@@ -148,7 +147,7 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
         </div>
 
         {/* Right — search / lang / auth */}
-        <div className="flex items-center justify-end gap-1.5 sm:gap-2 xl:gap-3 shrink-0">
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2 2xl:gap-3 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -163,12 +162,12 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
           </button>
           <BasketLink />
 
-          <div className="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
+          <div className="hidden xl:flex items-center gap-2 2xl:gap-3 shrink-0">
             <ThemeToggle />
             <LanguageSwitcher />
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
+          <div className="hidden xl:flex items-center gap-2 2xl:gap-3 shrink-0">
             {user ? (
               <>
                 <div className="flex flex-col items-end leading-tight">
@@ -178,6 +177,7 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
                   >
                     {t("Dashboard")}
                   </Link>
+                  <div className="flex items-center gap-2">
                   {role === "admin" ? (
                     <Link
                       href="/admin"
@@ -185,18 +185,28 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
                     >
                       {t("Admin")}
                     </Link>
-                  ) : role ? (
+                  ) : role && !compactAccount ? (
                     <span className="font-label-caps text-micro uppercase tracking-widest text-on-surface-variant">
                       {t(role)}
                     </span>
                   ) : null}
+                  {compactAccount && (
+                    <button
+                      type="button"
+                      onClick={() => signOut().then(() => router.push("/"))}
+                      className="whitespace-nowrap font-label-caps text-micro uppercase text-on-surface-variant hover:text-secondary"
+                    >
+                      {t("Sign out")}
+                    </button>
+                  )}
+                  </div>
                 </div>
-                <button
+                {!compactAccount && <button
                   onClick={() => signOut().then(() => router.push("/"))}
                   className="bg-primary text-on-primary px-3.5 xl:px-4 py-2 font-navigation text-navigation uppercase whitespace-nowrap"
                 >
                   {t("Sign out")}
-                </button>
+                </button>}
               </>
             ) : (
               <Link
@@ -208,7 +218,7 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
             )}
           </div>
 
-          <div className="flex lg:hidden shrink-0">
+          <div className="flex xl:hidden shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -253,7 +263,7 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
       )}
 
       {mobileOpen && (
-        <div id="mobile-menu" className="lg:hidden flex-1 overflow-y-auto overscroll-contain border-t border-[var(--brand-cinza)]/30 bg-[var(--brand-marfim)]">
+        <div id="mobile-menu" className="xl:hidden flex-1 overflow-y-auto overscroll-contain border-t border-[var(--brand-cinza)]/30 bg-[var(--brand-marfim)]">
           <div className="max-w-container-max mx-auto px-gutter-page py-6 flex flex-col gap-1">
             {nav.flatMap((item) => [item, ...(item.children ?? []).map((c) => ({ ...c, sub: true }))]).map((item) => {
               const active = pathname === item.href;
@@ -357,7 +367,7 @@ function NavDropdown({ item, active, pathname }: { item: NavItem; active: boolea
         // A mouse has already opened it by hovering, so a click keeps it open.
         onClick={(e) => setOpen((v) => ((e.nativeEvent as PointerEvent).pointerType === "mouse" ? true : !v))}
         className={
-          "flex items-center gap-1 whitespace-nowrap font-navigation text-navigation uppercase transition-colors duration-300 " +
+          "flex items-center gap-1 whitespace-nowrap font-navigation text-[11px] leading-5 tracking-[0.03em] min-[1400px]:text-xs min-[1400px]:tracking-[0.05em] uppercase transition-colors duration-300 " +
           (active ? "text-secondary" : "text-on-surface hover:text-secondary")
         }
       >
