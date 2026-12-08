@@ -11,6 +11,10 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { BasketLink } from "./BasketLink";
 import type { SiteMenu } from "@/lib/data/available-works";
 
+/** Menu type once the extra pages are in it; the usual size no longer fits. */
+const COMPACT_TYPE =
+  "font-navigation text-[11px] leading-5 tracking-[0.03em] min-[1400px]:text-xs min-[1400px]:tracking-[0.05em]";
+
 type NavItem = { href: string; label: string; children?: { href: string; label: string }[] };
 
 /** Main menu in the client's order. Available Works and Exhibition Photos
@@ -50,6 +54,7 @@ function useScrolled(threshold = 24) {
 
 export function SiteHeader({ menu }: { menu: SiteMenu }) {
   const nav = navItems(menu);
+  const navType = nav.length > 6 ? COMPACT_TYPE : "font-navigation text-navigation";
   const pathname = useUnlocalizedPathname();
   const { user, role, signOut } = useAuth();
   const { t, language } = useLanguage();
@@ -124,7 +129,7 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
         </div>
 
         {/* Center — primary nav */}
-        <div className="hidden xl:flex items-center justify-center shrink-0 gap-3 min-[1400px]:gap-4 2xl:gap-5">
+        <div className="hidden xl:flex flex-1 items-center justify-evenly gap-3">
           {nav.map((item) => {
             const active = pathname === item.href || (!!item.children && pathname.startsWith(`${item.href}/`));
             if (item.children) return <NavDropdown key={item.label} item={item} active={active} pathname={pathname} />;
@@ -133,7 +138,7 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
                 key={item.label}
                 href={item.href}
                 className={
-                  "relative whitespace-nowrap font-navigation text-[11px] leading-5 tracking-[0.03em] min-[1400px]:text-xs min-[1400px]:tracking-[0.05em] uppercase transition-colors duration-300 " +
+                  `relative whitespace-nowrap ${navType} uppercase transition-colors duration-300 ` +
                   (active ? "text-secondary" : "text-on-surface hover:text-secondary")
                 }
               >
@@ -367,7 +372,7 @@ function NavDropdown({ item, active, pathname }: { item: NavItem; active: boolea
         // A mouse has already opened it by hovering, so a click keeps it open.
         onClick={(e) => setOpen((v) => ((e.nativeEvent as PointerEvent).pointerType === "mouse" ? true : !v))}
         className={
-          "flex items-center gap-1 whitespace-nowrap font-navigation text-[11px] leading-5 tracking-[0.03em] min-[1400px]:text-xs min-[1400px]:tracking-[0.05em] uppercase transition-colors duration-300 " +
+          `flex items-center gap-1 whitespace-nowrap ${COMPACT_TYPE} uppercase transition-colors duration-300 ` +
           (active ? "text-secondary" : "text-on-surface hover:text-secondary")
         }
       >
