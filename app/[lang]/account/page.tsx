@@ -69,6 +69,28 @@ export default function AccountPage() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Paid orders and their shipping (tracking added when the label is bought).
+  // Null if the request failed, so the orders already shown stay put.
+  const fetchOrders = async (): Promise<OrderRow[] | null> => {
+    if (!user) return [];
+    const { data, error } = await supabase
+      .from("orders")
+      .select("id, status, total_usd, created_at, order_items(id, price_usd, carrier, tracking_code, tracking_url, tracking_status, artworks(title))")
+      .eq("buyer_id", user.id)
+      .in("status", ["paid", "shipped", "delivered", "completed"])
+      .order("created_at", { ascending: false });
+    return error ? null : (data as unknown as OrderRow[]);
+  };
+
+  // Runs only when the buyer clicks "Refresh tracking".
+  const [refreshingOrders, setRefreshingOrders] = useState(false);
+  const refreshOrders = async () => {
+    setRefreshingOrders(true);
+    const rows = await fetchOrders();
+    if (rows) setOrders(rows);
+    setRefreshingOrders(false);
+  };
+
   const refreshData = async () => {
     const [savedData, followedData] = await Promise.all([
       listSavedArtworks(user?.id),
@@ -81,16 +103,8 @@ export default function AccountPage() {
           .eq("user_id", user.id)
           .order("created_at", { ascending: false })
       : { data: [] };
-    // Paid orders and their shipping (tracking added when the label is bought).
-    const { data: orderData } = user
-      ? await supabase
-          .from("orders")
-          .select("id, status, total_usd, created_at, order_items(id, price_usd, carrier, tracking_code, tracking_url, tracking_status, artworks(title))")
-          .eq("buyer_id", user.id)
-          .in("status", ["paid", "shipped", "delivered", "completed"])
-          .order("created_at", { ascending: false })
-      : { data: [] };
-    setOrders((orderData as unknown as OrderRow[]) ?? []);
+    const orderRows = await fetchOrders();
+    if (orderRows) setOrders(orderRows);
     setSaved(savedData);
     setFollowed(followedData);
     setEnquiries(enquiryData ?? []);
@@ -337,7 +351,19 @@ export default function AccountPage() {
       {tab === "Order History" && (
         <div className="space-y-8 max-w-4xl mx-auto">
           <div className="border border-primary/10 p-8 bg-surface-container-low">
-            <h3 className="font-headline-sm text-headline-sm text-primary mb-6">{t("My orders")}</h3>
+            <div className="flex flex-wrap items-baseline justify-between gap-3 mb-6">
+              <h3 className="font-headline-sm text-headline-sm text-primary">{t("My orders")}</h3>
+              {user && (
+                <button
+                  type="button"
+                  onClick={refreshOrders}
+                  disabled={refreshingOrders}
+                  className="text-xs uppercase tracking-widest text-secondary hover:underline disabled:opacity-50"
+                >
+                  {refreshingOrders ? t("Loading…") : t("Refresh tracking")}
+                </button>
+              )}
+            </div>
             {orders.length === 0 ? (
               <p className="text-on-surface-variant text-sm">{t("No orders yet.")}</p>
             ) : (
