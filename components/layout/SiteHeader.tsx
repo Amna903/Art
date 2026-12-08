@@ -54,12 +54,17 @@ function useScrolled(threshold = 24) {
 
 export function SiteHeader({ menu }: { menu: SiteMenu }) {
   const nav = navItems(menu);
-  const navType = nav.length > 6 ? COMPACT_TYPE : "font-navigation text-navigation";
+  // Six items: the standard header. With the extra pages the menu needs
+  // smaller type, and starts at a wider screen (xl instead of lg).
+  const extended = nav.length > 6;
+  const navType = extended ? COMPACT_TYPE : "font-navigation text-navigation";
+  const desktopOnly = extended ? "hidden xl:flex" : "hidden lg:flex";
+  const mobileOnly = extended ? "xl:hidden" : "lg:hidden";
   const pathname = useUnlocalizedPathname();
   const { user, role, signOut } = useAuth();
   const { t, language } = useLanguage();
   // Longer menu words: sign out becomes a small link under Dashboard.
-  const compactAccount = language !== "en";
+  const compactAccount = extended && language !== "en";
   const router = useRouter();
   const scrolled = useScrolled();
   // The homepage hero is a dark full-bleed image, so the header stays solid
@@ -104,13 +109,17 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${shellClass} ${
         // Open mobile menu: the header grows to the full screen so nothing behind shows through.
-        mobileOpen ? "max-xl:h-[100dvh] max-xl:flex max-xl:flex-col" : ""
+        mobileOpen
+          ? extended
+            ? "max-xl:h-[100dvh] max-xl:flex max-xl:flex-col"
+            : "max-lg:h-[100dvh] max-lg:flex max-lg:flex-col"
+          : ""
       }`}
     >
       <nav
-        className={`w-full px-4 sm:px-6 lg:px-8 max-w-[1560px] mx-auto transition-all duration-300 ${
+        className={`w-full px-4 sm:px-6 lg:px-8 ${nav.length > 7 ? "max-w-[1440px] min-[1600px]:max-w-[1560px]" : "max-w-container-max"} mx-auto transition-all duration-300 ${
           scrolled ? "py-2" : "py-3"
-        } flex items-center justify-between gap-4 2xl:gap-8`}
+        } flex items-center justify-between gap-4 ${extended ? "" : "lg:gap-8"}`}
       >
         {/* Left — logo */}
         <div className="flex items-center justify-start shrink-0">
@@ -129,7 +138,9 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
         </div>
 
         {/* Center — primary nav */}
-        <div className="hidden xl:flex flex-1 items-center justify-evenly gap-3">
+        <div className={`${desktopOnly} items-center justify-center shrink-0 ${
+            nav.length > 7 ? "gap-3 min-[1400px]:gap-4 min-[1600px]:gap-6" : extended ? "gap-5 min-[1400px]:gap-6" : "gap-3 xl:gap-6 2xl:gap-8"
+          }`}>
           {nav.map((item) => {
             const active = pathname === item.href || (!!item.children && pathname.startsWith(`${item.href}/`));
             if (item.children) return <NavDropdown key={item.label} item={item} active={active} pathname={pathname} />;
@@ -152,7 +163,7 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
         </div>
 
         {/* Right — search / lang / auth */}
-        <div className="flex items-center justify-end gap-1.5 sm:gap-2 2xl:gap-3 shrink-0">
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2 xl:gap-3 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -167,12 +178,12 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
           </button>
           <BasketLink />
 
-          <div className="hidden xl:flex items-center gap-2 2xl:gap-3 shrink-0">
+          <div className={`${desktopOnly} items-center gap-2 xl:gap-3 shrink-0`}>
             <ThemeToggle />
             <LanguageSwitcher />
           </div>
 
-          <div className="hidden xl:flex items-center gap-2 2xl:gap-3 shrink-0">
+          <div className={`${desktopOnly} items-center gap-2 xl:gap-3 shrink-0`}>
             {user ? (
               <>
                 <div className="flex flex-col items-end leading-tight">
@@ -223,7 +234,7 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
             )}
           </div>
 
-          <div className="flex xl:hidden shrink-0">
+          <div className={`flex ${mobileOnly} shrink-0`}>
             <button
               type="button"
               onClick={() => {
@@ -268,7 +279,7 @@ export function SiteHeader({ menu }: { menu: SiteMenu }) {
       )}
 
       {mobileOpen && (
-        <div id="mobile-menu" className="xl:hidden flex-1 overflow-y-auto overscroll-contain border-t border-[var(--brand-cinza)]/30 bg-[var(--brand-marfim)]">
+        <div id="mobile-menu" className={`${mobileOnly} flex-1 overflow-y-auto overscroll-contain border-t border-[var(--brand-cinza)]/30 bg-[var(--brand-marfim)]`}>
           <div className="max-w-container-max mx-auto px-gutter-page py-6 flex flex-col gap-1">
             {nav.flatMap((item) => [item, ...(item.children ?? []).map((c) => ({ ...c, sub: true }))]).map((item) => {
               const active = pathname === item.href;
