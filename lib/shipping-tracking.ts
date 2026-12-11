@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/types";
+import { sendPush } from "@/lib/push";
 
 /**
  * Saves a parcel's EasyPost tracking status on its order item and moves the
@@ -12,7 +13,7 @@ export async function applyTrackingStatus(
   status: string,
   at?: string | null,
 ): Promise<{ orderId: string; orderStatus: string | null } | null> {
-  let query = db.from("order_items").select("id, order_id, delivered_at, artworks(title), orders(shipping_address)");
+  let query = db.from("order_items").select("id, order_id, delivered_at, artworks(title), orders(shipping_address, buyer_id)");
   if (match.shipmentId) query = query.eq("easypost_shipment_id", match.shipmentId);
   else if (match.trackingCode) query = query.eq("tracking_code", match.trackingCode);
   else return null;
@@ -33,6 +34,16 @@ export async function applyTrackingStatus(
     const buyer = (item.orders as unknown as { shipping_address: { email?: string | null; name?: string | null } | null } | null)?.shipping_address;
     const title = (item.artworks as unknown as { title: string } | null)?.title ?? "Your artwork";
     if (buyer?.email) await emailDelivered(buyer.email, buyer.name ?? null, title);
+    const buyerId = (item.orders as unknown as { buyer_id?: string | null } | null)?.buyer_id;
+    if (buyerId) {
+      await sendPush({ userIds: [buyerId] }, {
+        title: "Your artwork has arrived",
+        body: "{title} has been delivered. Thank you for collecting with NUA-ARTE.",
+        vars: { title },
+        url: "/account",
+        tag: `ship-${item.id}`,
+      }, db as never);
+    }
   }
 
   const { data: siblings } = await db.from("order_items").select("tracking_status").eq("order_id", item.order_id);

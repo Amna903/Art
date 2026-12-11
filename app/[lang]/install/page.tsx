@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
 import Link from "@/components/i18n/Link";
 import { useLanguage } from "@/lib/i18n";
+import { NotificationToggle } from "@/components/layout/NotificationToggle";
 
 /**
  * The "install the app" page: nua-arte.com/install.
@@ -193,6 +194,7 @@ export default function InstallPage() {
             <p className="text-on-surface-variant mb-8">
               {t("Open it any time from the NUA-ARTE icon on your home screen.")}
             </p>
+            <NotificationToggle className="mb-8" />
             <Link href="/" className="text-secondary underline underline-offset-4">
               {t("Continue to NUA-ARTE")}
             </Link>

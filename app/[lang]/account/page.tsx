@@ -9,6 +9,7 @@ import Link from "@/components/i18n/Link";
 import Image from "next/image";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
+import { NotificationToggle } from "@/components/layout/NotificationToggle";
 import { supabase } from "@/lib/supabase/client";
 import { usePublicPrices } from "@/lib/data/use-public-prices";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
@@ -159,6 +160,8 @@ export default function AccountPage() {
           <div className="hidden lg:block w-32 red-thread mb-6" />
         </div>
       </section>
+
+      <NotificationToggle className="mb-12 max-w-2xl" />
 
       <nav className="flex items-center space-x-12 mb-16 border-b border-primary/5 pb-4 overflow-x-auto">
         {TABS.map((name) => (

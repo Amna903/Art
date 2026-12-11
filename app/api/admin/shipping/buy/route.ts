@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminServiceClient } from "@/lib/shipping-admin";
 import { buyShipment, easyPostKey } from "@/lib/easypost";
+import { sendPush } from "@/lib/push";
 
 export const runtime = "nodejs";
 
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
 
   const { data: item } = await db
     .from("order_items")
-    .select("id, order_id, price_usd, easypost_shipment_id, tracking_code, artworks(title), orders(shipping_address)")
+    .select("id, order_id, price_usd, easypost_shipment_id, tracking_code, artworks(title), orders(shipping_address, buyer_id)")
     .eq("id", body.orderItemId)
     .maybeSingle();
   if (!item) return NextResponse.json({ error: "Order item not found." }, { status: 404 });
@@ -80,6 +81,16 @@ export async function POST(req: Request) {
     const title = (item.artworks as unknown as { title: string } | null)?.title ?? "Your artwork";
     if (buyer?.email && label.tracking_code) {
       await emailBuyer(buyer.email, title, label.carrier ?? "the carrier", label.tracking_code, label.tracking_url);
+    }
+    const buyerId = (item.orders as unknown as { buyer_id?: string | null } | null)?.buyer_id;
+    if (buyerId && label.tracking_code) {
+      await sendPush({ userIds: [buyerId] }, {
+        title: "Your artwork has shipped",
+        body: "{title} is on its way. Tap to follow the delivery.",
+        vars: { title },
+        url: "/account",
+        tag: `ship-${item.id}`,
+      }, db);
     }
     return NextResponse.json(label);
   } catch (err) {

@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { createClient } from "@supabase/supabase-js";
 import { PAYMENTS_ENABLED } from "@/lib/features";
+import { sendPush } from "@/lib/push";
 
 function validSignature(raw: string, header: string, secret: string) {
   const parts = Object.fromEntries(header.split(",").map((part) => part.split("=", 2)));
@@ -77,6 +78,26 @@ export async function POST(req: Request) {
     // Closing the enquiry retires its quote link so it can't be paid twice.
     await db.from("enquiries").update({ status: "closed" }).eq("checkout_order_id", orderId);
     if (PAYMENTS_ENABLED) await notifyAdmin(orderId, session, buyer, (items || []) as unknown as { price_usd: number; artworks: { title: string } | null }[]);
+    // Phone notifications (best-effort, never fail the webhook).
+    const { data: order } = await db.from("orders").select("buyer_id").eq("id", orderId).maybeSingle();
+    const firstTitle = ((items || [])[0] as unknown as { artworks: { title: string } | null } | undefined)?.artworks?.title || "your artwork";
+    await Promise.all([
+      order?.buyer_id
+        ? sendPush({ userIds: [order.buyer_id] }, {
+            title: "Payment confirmed",
+            body: "Thank you! Your order for {title} is confirmed. We'll let you know when it ships.",
+            vars: { title: firstTitle },
+            url: "/account",
+            tag: `order-${orderId}`,
+          }, db)
+        : null,
+      sendPush({ admins: true }, {
+        title: "New payment received",
+        body: "{title} has been paid for. See Admin → Orders.",
+        vars: { title: firstTitle },
+        url: "/admin",
+      }, db),
+    ]);
   } else if (event.type === "checkout.session.expired") {
     await db.from("orders").update({ status: "cancelled", enquiry_id: null }).eq("id", orderId).eq("status", "pending");
   }

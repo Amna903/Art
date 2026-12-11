@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import { createClient } from "@supabase/supabase-js";
+import { sendPush } from "@/lib/push";
 
 export async function POST(req: Request) {
   try {
@@ -45,6 +46,14 @@ export async function POST(req: Request) {
         dbError = error.message;
       }
     }
+
+    // Phone notification to admins (best-effort).
+    await sendPush({ admins: true }, {
+      title: "New price request",
+      body: "{name} asked about {title}.",
+      vars: { name: String(name).slice(0, 60), title: String(artworkTitle).slice(0, 80) },
+      url: "/admin",
+    });
 
     // 2. Dispatch email to target receiver (nuarte51@gmail.com)
     const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || "nuarte51@gmail.com";
