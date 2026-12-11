@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CookieNotice } from "@/components/layout/CookieNotice";
 import { AnalyticsTracker } from "@/components/layout/AnalyticsTracker";
 import { ThemeScript } from "@/components/layout/ThemeScript";
+import { ServiceWorker } from "@/components/layout/ServiceWorker";
 import { ENABLED_LOCALES, isPreviewLocale } from "@/lib/i18n/config";
 import { getDictionary, getT, resolveLang } from "@/lib/i18n/server";
 import { getSiteMenu } from "@/lib/data/available-works";
@@ -73,6 +74,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     twitter: { card: "summary_large_image", title, description },
     // Languages still waiting on native-speaker review stay out of search.
     robots: isPreviewLocale(lang) ? { index: false, follow: false } : undefined,
+    // Home-screen app (see app/manifest.ts and /install).
+    applicationName: "NUA-ARTE",
+    appleWebApp: { capable: true, title: "NUA-ARTE", statusBarStyle: "default" },
     icons: {
       icon: [
         { url: "/favicon.ico" },
@@ -114,6 +118,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <VisitCounter />
           <AnalyticsTracker />
           <CookieNotice />
+          <ServiceWorker />
         </Providers>
       </body>
     </html>
