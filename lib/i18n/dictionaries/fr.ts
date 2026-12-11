@@ -1775,6 +1775,7 @@ const fr: Record<string, string> = {
   "Notifications are not set up (VAPID keys missing).": "Les notifications ne sont pas configurées (clés VAPID manquantes).",
   "Add a title and a message.": "Ajoutez un titre et un message.",
   "The link must be a page on this site, starting with /.": "Le lien doit être une page de ce site, commençant par /.",
+  "This browser can't show notifications. Open nua-arte.com in Chrome (Android) or install the app from Safari (iPhone).": "Ce navigateur ne peut pas afficher de notifications. Ouvrez nua-arte.com dans Chrome (Android) ou installez l'application depuis Safari (iPhone).",
 };
 
 export default fr;

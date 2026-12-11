@@ -1616,6 +1616,7 @@ const pt: Record<string, string> = {
   "Notifications are not set up (VAPID keys missing).": "As notificações não estão configuradas (faltam as chaves VAPID).",
   "Add a title and a message.": "Adicione um título e uma mensagem.",
   "The link must be a page on this site, starting with /.": "O link deve ser uma página deste site, começando com /.",
+  "This browser can't show notifications. Open nua-arte.com in Chrome (Android) or install the app from Safari (iPhone).": "Este navegador não mostra notificações. Abra nua-arte.com no Chrome (Android) ou instale o app pelo Safari (iPhone).",
 };
 
 export default pt;

@@ -5,6 +5,7 @@ import { useRouter, useLanguage } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import Link from "@/components/i18n/Link";
 import { useAuth } from "@/lib/auth";
+import { NotificationToggle } from "@/components/layout/NotificationToggle";
 import { supabase } from "@/lib/supabase/client";
 import { ArtistDashboard } from "@/components/dashboards/ArtistDashboard";
 import { ClientDashboard } from "@/components/dashboards/ClientDashboard";
@@ -76,6 +77,9 @@ export default function DashboardPage() {
           </button>
         </div>
       </header>
+
+      {/* Admins have the same box under Admin → Notifications. */}
+      {role && role !== "admin" && <NotificationToggle className="mb-10 max-w-2xl" />}
 
       {role === "artist" && <ArtistDashboard userId={user.id} />}
       {role === "client" && <ClientDashboard userId={user.id} />}

@@ -57,11 +57,21 @@ export function NotificationToggle({ className = "" }: { className?: string }) {
       else if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) next = "unsupported";
       else if (Notification.permission === "denied") next = "denied";
       else {
-        const reg = await navigator.serviceWorker.getRegistration();
-        const sub = await reg?.pushManager.getSubscription();
-        next = sub ? "on" : "off";
-        // Keep the saved language and signed-in account up to date.
-        if (sub) save(sub, language).catch(() => {});
+        next = "off";
+        try {
+          // Some browsers never settle these; don't leave the box blank.
+          const sub = await Promise.race([
+            navigator.serviceWorker.getRegistration().then((reg) => reg?.pushManager.getSubscription() ?? null),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+          ]);
+          if (sub) {
+            next = "on";
+            // Keep the saved language and signed-in account up to date.
+            save(sub, language).catch(() => {});
+          }
+        } catch {
+          // Unknown state: offer the button; turning on re-checks everything.
+        }
       }
       if (!cancelled) setState(next);
     })();
@@ -110,7 +120,7 @@ export function NotificationToggle({ className = "" }: { className?: string }) {
     }
   }
 
-  if (state === "loading" || state === "unsupported") return null;
+  if (state === "loading") return null;
 
   const button =
     "min-h-[44px] px-6 font-label-caps text-label-caps uppercase tracking-widest disabled:opacity-50";
@@ -118,7 +128,14 @@ export function NotificationToggle({ className = "" }: { className?: string }) {
   return (
     <div className={`border border-outline-variant p-5 text-left ${className}`}>
       <p className="font-headline-sm text-headline-sm mb-1">{t("Notifications")}</p>
-      {state === "ios-install" ? (
+      {state === "unsupported" ? (
+        <p className="text-sm text-on-surface-variant">
+          {t("This browser can't show notifications. Open nua-arte.com in Chrome (Android) or install the app from Safari (iPhone).")}{" "}
+          <Link href="/install" className="text-secondary underline underline-offset-4">
+            {t("Install NUA-ARTE")}
+          </Link>
+        </p>
+      ) : state === "ios-install" ? (
         <p className="text-sm text-on-surface-variant">
           {t("On iPhone, notifications work once NUA-ARTE is on your home screen.")}{" "}
           <Link href="/install" className="text-secondary underline underline-offset-4">
