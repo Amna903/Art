@@ -21,6 +21,11 @@ type Order = Database["public"]["Tables"]["orders"]["Row"] & {
     label_url: string | null;
     shipping_cost_usd: number | null;
     tracking_status: string | null;
+    // What the buyer chose and paid for at checkout.
+    shipping_choice?: string | null;
+    shipping_paid_usd?: number | null;
+    insurance_paid_usd?: number | null;
+    label_error?: string | null;
     artworks: { title: string; slug: string } | null;
   }[];
 };
@@ -51,7 +56,7 @@ export function OrdersAdmin() {
     setLoading(true);
     const { data } = await supabase
       .from("orders")
-      .select("*, order_items(id, artwork_id, price_usd, carrier, service, tracking_code, tracking_url, label_url, shipping_cost_usd, tracking_status, artworks(title, slug))")
+      .select("*, order_items(id, artwork_id, price_usd, carrier, service, tracking_code, tracking_url, label_url, shipping_cost_usd, tracking_status, shipping_choice, shipping_paid_usd, insurance_paid_usd, label_error, artworks(title, slug))")
       .order("created_at", { ascending: false });
     setOrders((data as Order[]) ?? []);
     setLoading(false);
@@ -135,6 +140,17 @@ export function OrdersAdmin() {
                         <span>{i.artworks?.title ?? i.artwork_id.slice(0, 8)}</span>
                         <span className="text-on-surface-variant">{formatUsd(Number(i.price_usd))}</span>
                       </div>
+                      {i.shipping_choice && (
+                        <p className="text-xs text-on-surface-variant mt-1">
+                          {t("Buyer paid shipping")}: {i.shipping_choice} · {formatUsd(Number(i.shipping_paid_usd ?? 0))}
+                          {Number(i.insurance_paid_usd) > 0 && ` · ${t("insured")} (${formatUsd(Number(i.insurance_paid_usd))})`}
+                        </p>
+                      )}
+                      {!i.tracking_code && i.label_error && (
+                        <p className="text-xs text-secondary mt-1">
+                          {t("Automatic label failed")}: {i.label_error}
+                        </p>
+                      )}
                       {i.tracking_code ? (
                         <p className="text-xs text-on-surface-variant mt-1">
                           {i.tracking_status && (

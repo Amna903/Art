@@ -1,7 +1,9 @@
 import { createHmac, timingSafeEqual } from "crypto";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { PAYMENTS_ENABLED } from "@/lib/features";
 import { sendPush } from "@/lib/push";
+import { after } from "next/server";
+import { buyLabelForItem } from "@/lib/shipping-labels";
 
 function validSignature(raw: string, header: string, secret: string) {
   const parts = Object.fromEntries(header.split(",").map((part) => part.split("=", 2)));
@@ -44,6 +46,43 @@ async function notifyAdmin(orderId: string, session: { amount_total?: number; cu
   }
 }
 
+/**
+ * Buys the shipping label for every artwork whose buyer picked a shipping
+ * option at checkout. If EasyPost refuses (rate expired, address problem),
+ * the error is saved on the item and admins are alerted to ship it by hand
+ * from Admin → Orders.
+ */
+async function buyChosenLabels(db: SupabaseClient, orderId: string, buyer: Buyer) {
+  const { data: order } = await db.from("orders").select("buyer_id").eq("id", orderId).maybeSingle();
+  const { data: items } = await db.from("order_items")
+    .select("id, order_id, price_usd, easypost_shipment_id, shipping_rate_id, insurance_paid_usd, tracking_code, artworks(title)")
+    .eq("order_id", orderId);
+  for (const item of (items ?? []) as unknown as {
+    id: string; order_id: string; price_usd: number; easypost_shipment_id: string | null; shipping_rate_id: string | null;
+    insurance_paid_usd: number | null; tracking_code: string | null; artworks: { title: string } | null;
+  }[]) {
+    if (item.tracking_code || !item.easypost_shipment_id || !item.shipping_rate_id) continue;
+    const title = item.artworks?.title ?? "Artwork";
+    try {
+      await buyLabelForItem(db as never, {
+        id: item.id, order_id: item.order_id, price_usd: Number(item.price_usd), title,
+        buyerEmail: buyer.email, buyerId: (order as { buyer_id?: string } | null)?.buyer_id,
+      }, item.easypost_shipment_id, item.shipping_rate_id, Number(item.insurance_paid_usd) > 0);
+      await db.from("order_items").update({ label_error: null } as never).eq("id", item.id);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Could not buy the label.";
+      console.error("[stripe/webhook] label purchase failed:", message);
+      await db.from("order_items").update({ label_error: message.slice(0, 500) } as never).eq("id", item.id);
+      await sendPush({ admins: true }, {
+        title: "Shipping label needs attention",
+        body: "The label for {title} couldn't be bought automatically. Ship it from Admin → Orders.",
+        vars: { title },
+        url: "/admin",
+      }, db as never);
+    }
+  }
+}
+
 // Subscribe this endpoint to checkout.session.completed and checkout.session.expired.
 export async function POST(req: Request) {
   const raw = await req.text();
@@ -62,11 +101,15 @@ export async function POST(req: Request) {
     const shipping = session.collected_information?.shipping_details || session.shipping_details || null;
     const customer = session.customer_details || {};
     // Buyer contact + delivery details, shown to admins in the Orders tab.
+    // The delivery address now comes from our checkout page (saved on the
+    // order before payment); Stripe only fills gaps, e.g. the email.
+    const { data: existing } = await db.from("orders").select("shipping_address").eq("id", orderId).maybeSingle();
+    const saved = (existing?.shipping_address ?? null) as Buyer | null;
     const buyer = {
-      name: shipping?.name || customer.name || null,
-      email: customer.email || null,
-      phone: customer.phone || null,
-      address: shipping?.address || customer.address || null,
+      name: saved?.name || shipping?.name || customer.name || null,
+      email: saved?.email || customer.email || null,
+      phone: saved?.phone || customer.phone || null,
+      address: saved?.address || shipping?.address || customer.address || null,
     };
     const { error } = await db.from("orders")
       .update({ status: "paid", stripe_checkout_session_id: session.id, shipping_address: buyer })
@@ -98,6 +141,8 @@ export async function POST(req: Request) {
         url: "/admin",
       }, db),
     ]);
+    // Buy each label at the rate the buyer chose, after Stripe has its answer.
+    after(() => buyChosenLabels(db, orderId, buyer));
   } else if (event.type === "checkout.session.expired") {
     await db.from("orders").update({ status: "cancelled", enquiry_id: null }).eq("id", orderId).eq("status", "pending");
   }

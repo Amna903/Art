@@ -23,9 +23,10 @@ export type Rate = { id: string; carrier: string; service: string; rate: string;
 
 export type Shipment = {
   id: string;
+  reference?: string | null;
+  to_address?: (EasyPostAddress & { verifications?: { delivery?: { success?: boolean; errors?: { message: string }[] } } }) | null;
   rates: Rate[];
   messages?: { carrier?: string; message: string }[];
-  to_address?: { verifications?: { delivery?: { success?: boolean; errors?: { message: string }[] } } } | null;
   tracking_code?: string | null;
   selected_rate?: Rate | null;
   postage_label?: { label_url?: string | null } | null;
@@ -69,13 +70,15 @@ export function createShipment(opts: {
   parcel: Parcel;
   /** For customs on international shipments. */
   item: { title: string; valueUsd: number; reference?: string | null };
+  /** Our own tag on the shipment (defaults to the artwork reference). */
+  shipmentReference?: string;
 }): Promise<Shipment> {
   const { from, to, parcel, item } = opts;
   const weightOz = Math.max(0.1, +(parcel.weightKg * OZ_PER_KG).toFixed(1));
   const international = from.country.toUpperCase() !== to.country.toUpperCase();
   return call<Shipment>("/shipments", {
     shipment: {
-      reference: item.reference || undefined,
+      reference: opts.shipmentReference || item.reference || undefined,
       from_address: from,
       // Ask EasyPost to check the delivery address (result in to_address.verifications).
       to_address: { ...to, verify: ["delivery"] },

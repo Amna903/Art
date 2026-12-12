@@ -588,6 +588,11 @@ export type Database = {
       }
       order_items: {
         Row: {
+          shipping_rate_id: string | null
+          shipping_choice: string | null
+          label_error: string | null
+          shipping_paid_usd: number | null
+          insurance_paid_usd: number | null
           tracking_status: string | null
           delivered_at: string | null
           easypost_shipment_id: string | null
@@ -606,6 +611,11 @@ export type Database = {
           price_usd: number
         }
         Insert: {
+          shipping_rate_id?: string | null
+          shipping_choice?: string | null
+          label_error?: string | null
+          shipping_paid_usd?: number | null
+          insurance_paid_usd?: number | null
           tracking_status?: string | null
           delivered_at?: string | null
           easypost_shipment_id?: string | null
@@ -624,6 +634,11 @@ export type Database = {
           price_usd: number
         }
         Update: {
+          shipping_rate_id?: string | null
+          shipping_choice?: string | null
+          label_error?: string | null
+          shipping_paid_usd?: number | null
+          insurance_paid_usd?: number | null
           tracking_status?: string | null
           delivered_at?: string | null
           easypost_shipment_id?: string | null
@@ -660,6 +675,8 @@ export type Database = {
       }
       orders: {
         Row: {
+          shipping_usd: number
+          insurance_usd: number
           buyer_id: string
           created_at: string
           id: string
@@ -669,6 +686,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          shipping_usd?: number
+          insurance_usd?: number
           buyer_id: string
           created_at?: string
           id?: string
@@ -678,6 +697,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          shipping_usd?: number
+          insurance_usd?: number
           buyer_id?: string
           created_at?: string
           id?: string
