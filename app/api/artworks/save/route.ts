@@ -101,7 +101,10 @@ export async function POST(req: Request) {
       ? service.from("artworks").update(payload).eq("id", input.id).select().single()
       : service.from("artworks").insert(payload).select().single();
     const { data, error } = await query;
-    if (error) throw new Error(error.message);
+    if (error) {
+      const message = friendlyArtworkError(error);
+      return NextResponse.json({ error: message }, { status: message === error.message ? 500 : 400 });
+    }
     // List thumbnails (640/1280 WebP) for a new or changed image. A failure
     // here never fails the save: lists fall back to the original image, and
     // the admin "Generate missing thumbnails" button retries.
@@ -116,4 +119,18 @@ export async function POST(req: Request) {
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not save artwork." }, { status: 500 });
   }
+}
+
+// Database errors an admin or artist can fix themselves, in plain words.
+function friendlyArtworkError(error: { code?: string; message: string }): string {
+  if (error.code === "23505" && error.message.includes("reference_number")) {
+    return "This reference number is already used by another artwork. Enter a different one or leave it empty.";
+  }
+  if (error.code === "23505" && error.message.includes("slug")) {
+    return "Another artwork already uses this web address (slug). Change the slug or leave it empty.";
+  }
+  if (error.message.includes("originality check before publication")) {
+    return "This artwork can't be published until its originality check is approved. Approve it in the admin Originality tab.";
+  }
+  return error.message;
 }

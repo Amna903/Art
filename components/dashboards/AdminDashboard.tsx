@@ -142,7 +142,14 @@ export function AdminDashboard() {
   };
 
   const setArtworkStatus = async (id: string, status: Artwork["status"]) => {
-    await supabase.from("artworks").update({ status }).eq("id", id);
+    const { error } = await supabase.from("artworks").update({ status }).eq("id", id);
+    if (error) {
+      alert(
+        error.message.includes("originality check before publication")
+          ? t("This artwork can't be published until its originality check is approved. Approve it in the Originality tab.")
+          : t("Could not change the status: {message}", { message: error.message }),
+      );
+    }
     await load();
     await pingRevalidate("artworks");
     router.refresh();

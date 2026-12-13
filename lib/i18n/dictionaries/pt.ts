@@ -1669,6 +1669,11 @@ const pt: Record<string, string> = {
   "insured": "com seguro",
   "Shipping label needs attention": "Etiqueta de envio precisa de atenção",
   "The label for {title} couldn't be bought automatically. Ship it from Admin → Orders.": "Não foi possível comprar a etiqueta de {title} automaticamente. Envie pelo Admin → Pedidos.",
+  "This reference number is already used by another artwork. Enter a different one or leave it empty.": "Este número de referência já é usado por outra obra. Introduza outro ou deixe-o em branco.",
+  "Another artwork already uses this web address (slug). Change the slug or leave it empty.": "Outra obra já usa este endereço web (slug). Altere o slug ou deixe-o em branco.",
+  "This artwork can't be published until its originality check is approved. Approve it in the admin Originality tab.": "Esta obra só pode ser publicada depois de a verificação de originalidade ser aprovada. Aprove-a no separador Originalidade do admin.",
+  "This artwork can't be published until its originality check is approved. Approve it in the Originality tab.": "Esta obra só pode ser publicada depois de a verificação de originalidade ser aprovada. Aprove-a no separador Originalidade.",
+  "Could not change the status: {message}": "Não foi possível alterar o estado: {message}",
 };
 
 export default pt;
