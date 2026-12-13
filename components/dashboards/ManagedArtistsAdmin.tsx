@@ -2,6 +2,7 @@
 
 import { Select } from "@/components/ui/Field";
 import { ParcelFields, parcelPayload } from "./ParcelFields";
+import { PickupAddressEditor } from "./PickupAddressEditor";
 import { PUBLIC_ARTWORK_COLUMNS, withPrivateFields } from "@/lib/data/artwork-private";
 import { buttonClass } from "@/components/ui/Button";
 import { useRouter, useLanguage } from "@/lib/i18n";
@@ -386,6 +387,13 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
       </div>
 
       {feedback && <p className="text-xs text-on-surface-variant border border-primary/10 px-3 py-2">{feedback}</p>}
+
+      {/* Represented artists' works are saved under the admin account, so
+          checkout and labels collect them from the admin's pickup address. */}
+      <PickupAddressEditor
+        userId={adminId}
+        hint={t("Where the courier collects represented artists' works. Buyers see live shipping prices from this address. Only admins see it.")}
+      />
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-8">
         <div className="border border-primary/10 divide-y divide-primary/5">

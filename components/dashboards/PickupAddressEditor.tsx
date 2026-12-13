@@ -25,7 +25,7 @@ const FIELDS: [keyof Address, string][] = [
  * Where the courier collects sold works. Private: only the artist and admins
  * can read it (artist_pickup_addresses), unlike the public profile.
  */
-export function PickupAddressEditor({ userId }: { userId: string }) {
+export function PickupAddressEditor({ userId, hint }: { userId: string; hint?: string }) {
   const { t } = useLanguage();
   const [address, setAddress] = useState<Address | null>(null);
   const [saved, setSaved] = useState(false);
@@ -70,7 +70,7 @@ export function PickupAddressEditor({ userId }: { userId: string }) {
           <p className="text-sm text-on-surface-variant">
             {saved
               ? [address.street1, address.city, address.country].filter(Boolean).join(", ")
-              : t("Add the address where the courier collects your sold works. Only the gallery sees it.")}
+              : hint ?? t("Add the address where the courier collects your sold works. Only the gallery sees it.")}
           </p>
         </div>
         <button type="button" onClick={() => setOpen(!open)} className={buttonClass({ size: "sm", variant: "secondary" })}>

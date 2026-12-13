@@ -1833,6 +1833,8 @@ const fr: Record<string, string> = {
   "This artwork can't be published until its originality check is approved. Approve it in the admin Originality tab.": "Cette œuvre ne peut pas être publiée tant que son contrôle d'originalité n'est pas approuvé. Approuvez-la dans l'onglet Originalité de l'admin.",
   "This artwork can't be published until its originality check is approved. Approve it in the Originality tab.": "Cette œuvre ne peut pas être publiée tant que son contrôle d'originalité n'est pas approuvé. Approuvez-la dans l'onglet Originalité.",
   "Could not change the status: {message}": "Impossible de modifier le statut : {message}",
+  "Account created. We sent a confirmation link to {email}. Open it to activate your account, then sign in.": "Compte créé. Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le pour activer votre compte, puis connectez-vous.",
+  "Where the courier collects represented artists' works. Buyers see live shipping prices from this address. Only admins see it.": "Où le transporteur récupère les œuvres des artistes représentés. Les acheteurs voient les prix de livraison en direct depuis cette adresse. Seuls les administrateurs la voient.",
 };
 
 export default fr;

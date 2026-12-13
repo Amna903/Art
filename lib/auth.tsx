@@ -22,7 +22,14 @@ type AuthCtx = {
   signInWithGoogle: (role?: AppRole) => Promise<{ error?: string }>;
   resetPassword: (email: string) => Promise<{ error?: string }>;
   updatePassword: (password: string) => Promise<{ error?: string }>;
-  signUp: (email: string, password: string, role: AppRole, displayName: string, country?: string) => Promise<{ error?: string }>;
+  signUp: (
+    email: string,
+    password: string,
+    role: AppRole,
+    displayName: string,
+    country?: string,
+    next?: string,
+  ) => Promise<{ error?: string; needsConfirmation?: boolean }>;
   signOut: () => Promise<void>;
   refreshRole: () => Promise<void>;
 };
@@ -132,9 +139,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase.auth.updateUser({ password });
         return { error: error?.message };
       },
-      signUp: async (email, password, role, displayName, country) => {
-        const redirect = `${window.location.origin}${inCurrentLanguage("/dashboard")}`;
-        const { error } = await supabase.auth.signUp({
+      signUp: async (email, password, role, displayName, country, next) => {
+        const redirect = `${window.location.origin}${inCurrentLanguage(next || "/dashboard")}`;
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -142,7 +149,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             data: { role, display_name: displayName, country },
           },
         });
-        return { error: error?.message };
+        // No session yet means Supabase emailed a confirmation link first.
+        return { error: error?.message, needsConfirmation: !error && !data.session };
       },
       signOut: async () => {
         await supabase.auth.signOut();

@@ -13,6 +13,13 @@ import { richText } from "@/lib/i18n/rich";
 
 type AuthMode = "signin" | "signup" | "reset" | "update-password";
 
+/** Where to go after signing in: ?next= when it is a path on this site. */
+function nextPath(): string {
+  if (typeof window === "undefined") return "/dashboard";
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/dashboard";
+}
+
 export default function AuthPage() {
   const { user, loading, signIn, signInWithGoogle, resetPassword, updatePassword, signUp } = useAuth();
   const { t } = useLanguage();
@@ -31,7 +38,7 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (!loading && user && mode !== "update-password") {
-      router.push("/dashboard");
+      router.push(nextPath());
     }
   }, [loading, user, router, mode]);
 
@@ -85,7 +92,7 @@ export default function AuthPage() {
       mode === "signin"
         ? await signIn(email, password)
         : mode === "signup"
-          ? await signUp(email, password, role, displayName || email.split("@")[0], country)
+          ? await signUp(email, password, role, displayName || email.split("@")[0], country, nextPath())
           : await resetPassword(email);
     setBusy(false);
 
@@ -94,8 +101,11 @@ export default function AuthPage() {
     } else if (mode === "reset") {
       setSuccessMsg(t("We sent a password reset link to your email inbox. Please check your email to proceed."));
       toast(t("Password reset link sent to your email"));
+    } else if ("needsConfirmation" in res && res.needsConfirmation) {
+      setMode("signin");
+      setSuccessMsg(t("Account created. We sent a confirmation link to {email}. Open it to activate your account, then sign in.", { email }));
     } else {
-      router.push("/dashboard");
+      router.push(nextPath());
     }
   };
 
