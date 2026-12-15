@@ -1676,6 +1676,16 @@ const pt: Record<string, string> = {
   "Could not change the status: {message}": "Não foi possível alterar o estado: {message}",
   "Account created. We sent a confirmation link to {email}. Open it to activate your account, then sign in.": "Conta criada. Enviámos um link de confirmação para {email}. Abra-o para ativar a sua conta e depois inicie sessão.",
   "Where the courier collects this artist's works. Buyers see live shipping prices from this address. Only admins see it.": "Onde a transportadora recolhe as obras deste artista. Os compradores veem os preços de envio em tempo real a partir desta morada. Só os administradores a veem.",
+  "Paid": "Pago",
+  "Insured": "Com seguro",
+  "This order was refunded.": "Esta encomenda foi reembolsada.",
+  "Shipping progress": "Progresso do envio",
+  "We are looking into it and will contact you.": "Estamos a verificar e entraremos em contacto consigo.",
+  "Payment confirmed. We are preparing your artwork for shipping.": "Pagamento confirmado. Estamos a preparar o envio da sua obra.",
+  "Delivered on {date}": "Entregue a {date}",
+  "Shipped on {date}": "Enviado a {date}",
+  "Turn on notifications above to hear when your artwork ships and arrives.": "Ative as notificações acima para saber quando a sua obra é enviada e entregue.",
+  "Shipping & delivery information": "Informações de envio e entrega",
 };
 
 export default pt;

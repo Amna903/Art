@@ -11,13 +11,18 @@ import { listSavedArtworks, unsaveArtwork, SAVED_ARTWORKS_EVENT, type SavedArtwo
 import { listFollowedArtists, unfollowArtist, FOLLOWED_ARTISTS_EVENT, type FollowedArtistRow } from "@/lib/data/followed-artists";
 import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import { PAYMENTS_ENABLED } from "@/lib/features";
+import { BuyerOrders, type BuyerOrder } from "./BuyerOrders";
 
-type Order = {
-  id: string;
-  total_usd: number;
-  status: string;
-  created_at: string;
-};
+/** The buyer's paid orders with tracking, from /api/orders/mine. */
+async function fetchMyOrders(): Promise<{ data: BuyerOrder[] }> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.access_token) return { data: [] };
+  const res = await fetch("/api/orders/mine", { headers: { Authorization: `Bearer ${session.access_token}` } });
+  const body = (await res.json().catch(() => ({}))) as { orders?: BuyerOrder[] };
+  return { data: body.orders ?? [] };
+}
+
+type Order = BuyerOrder;
 
 type Enquiry = {
   id: string;
@@ -40,11 +45,7 @@ export function ClientDashboard({ userId }: { userId: string }) {
     const [savedRows, followedRows, ordersRes, enquiriesRes] = await Promise.all([
       listSavedArtworks(userId),
       listFollowedArtists(userId),
-      supabase
-        .from("orders")
-        .select("id, total_usd, status, created_at")
-        .eq("buyer_id", userId)
-        .order("created_at", { ascending: false }),
+      fetchMyOrders(),
       supabase
         .from("enquiries")
         .select("id, artwork_title, status, quote_token, quoted_price, created_at")
@@ -240,26 +241,7 @@ export function ClientDashboard({ userId }: { userId: string }) {
         {!PAYMENTS_ENABLED ? null : orders.length === 0 ? (
           <p className="text-on-surface-variant text-sm">{t("No orders recorded yet.")}</p>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="text-xs uppercase tracking-widest text-on-surface-variant">
-              <tr className="border-b border-primary/10">
-                <th className="text-left py-3">{t("Order")}</th>
-                <th className="text-left py-3">{t("Date")}</th>
-                <th className="text-left py-3">{t("Status")}</th>
-                <th className="text-right py-3">{t("Total")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((o) => (
-                <tr key={o.id} className="border-b border-primary/5">
-                  <td className="py-3 font-mono text-xs">{o.id.slice(0, 8)}</td>
-                  <td className="py-3">{formatShortDate(o.created_at)}</td>
-                  <td className="py-3 uppercase tracking-widest text-xs text-secondary">{o.status}</td>
-                  <td className="py-3 text-right">{formatUsd(Number(o.total_usd))}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <BuyerOrders orders={orders} />
         )}
 
         <div className="mt-10">
