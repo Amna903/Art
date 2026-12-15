@@ -28,7 +28,7 @@ export async function GET(req: Request) {
     )
     .eq("buyer_id", auth.user.id)
     // Abandoned or cancelled checkouts are not orders to the buyer.
-    .in("status", ["paid", "shipped", "delivered", "refunded"])
+    .in("status", ["paid", "shipped", "delivered", "completed"])
     .order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: "Could not load your orders." }, { status: 500 });
   return NextResponse.json({ orders: data ?? [] });

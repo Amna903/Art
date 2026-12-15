@@ -95,9 +95,7 @@ export function BuyerOrders({ orders }: { orders: BuyerOrder[] }) {
                   </div>
                 </div>
 
-                {o.status === "refunded" ? (
-                  <p className="text-sm text-on-surface-variant">{t("This order was refunded.")}</p>
-                ) : (
+                {(
                   <>
                     <ol className="grid grid-cols-5 gap-1" aria-label={t("Shipping progress")}>
                       {STEPS.map((label, n) => {
