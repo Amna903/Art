@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "@/components/i18n/Link";
 import { useLanguage } from "@/lib/i18n";
 import { trackingLabel } from "@/lib/tracking-label";
+import { shippingLabel } from "@/lib/shipping-names";
 
 export type BuyerOrderItem = {
   id: string;
@@ -124,7 +125,7 @@ export function BuyerOrders({ orders }: { orders: BuyerOrder[] }) {
                     <div className="text-sm text-on-surface-variant space-y-1">
                       {i.tracking_code ? (
                         <p>
-                          {[i.carrier, i.service].filter(Boolean).join(" ")} · {t("Tracking")}:{" "}
+                          {i.carrier ? shippingLabel(i.carrier, i.service ?? "") : null} · {t("Tracking")}:{" "}
                           {i.tracking_url ? (
                             <a href={i.tracking_url} target="_blank" rel="noreferrer" className="underline underline-offset-4 text-secondary font-mono">
                               {i.tracking_code}
