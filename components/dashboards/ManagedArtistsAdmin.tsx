@@ -388,13 +388,6 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
 
       {feedback && <p className="text-xs text-on-surface-variant border border-primary/10 px-3 py-2">{feedback}</p>}
 
-      {/* Represented artists' works are saved under the admin account, so
-          checkout and labels collect them from the admin's pickup address. */}
-      <PickupAddressEditor
-        userId={adminId}
-        hint={t("Where the courier collects represented artists' works. Buyers see live shipping prices from this address. Only admins see it.")}
-      />
-
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-8">
         <div className="border border-primary/10 divide-y divide-primary/5">
           {artists.length === 0 ? (
@@ -561,6 +554,14 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
             <p className="text-sm text-on-surface-variant border border-dashed border-primary/15 p-8 text-center">
               {t("Select an artist from the list, or create a new profile.")}
             </p>
+          )}
+
+          {selected && (
+            <PickupAddressEditor
+              key={selected.id}
+              managedArtistId={selected.id}
+              hint={t("Where the courier collects this artist's works. Buyers see live shipping prices from this address. Only admins see it.")}
+            />
           )}
 
           {selected && (

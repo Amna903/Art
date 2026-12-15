@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminServiceClient, buyerToAddress, validFromAddress } from "@/lib/shipping-admin";
+import { pickupAddresses, savePickupAddress } from "@/lib/pickup";
 import { createShipment, easyPostKey, type EasyPostAddress } from "@/lib/easypost";
 
 export const runtime = "nodejs";
@@ -18,13 +19,13 @@ export async function POST(req: Request) {
 
   const { data: item } = await db
     .from("order_items")
-    .select("id, order_id, artist_id, price_usd, tracking_code, artworks(title, reference_number, parcel_length_cm, parcel_width_cm, parcel_height_cm, parcel_weight_kg), orders(status, shipping_address)")
+    .select("id, order_id, artist_id, price_usd, tracking_code, artworks(title, reference_number, managed_artist_id, parcel_length_cm, parcel_width_cm, parcel_height_cm, parcel_weight_kg), orders(status, shipping_address)")
     .eq("id", body.orderItemId)
     .maybeSingle();
   if (!item) return NextResponse.json({ error: "Order item not found." }, { status: 404 });
   const order = item.orders as unknown as { status: string; shipping_address: unknown } | null;
   const artwork = item.artworks as unknown as {
-    title: string; reference_number: string | null;
+    title: string; reference_number: string | null; managed_artist_id: string | null;
     parcel_length_cm: number | null; parcel_width_cm: number | null; parcel_height_cm: number | null; parcel_weight_kg: number | null;
   } | null;
   if (item.tracking_code) return NextResponse.json({ error: "A label was already bought for this artwork." }, { status: 409 });
@@ -37,19 +38,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Add the packed box size and weight to this artwork first." }, { status: 409 });
   }
 
+  const owner = { artist_id: item.artist_id as string, managed_artist_id: artwork?.managed_artist_id ?? null };
   let from: EasyPostAddress | null = null;
   if (body.from) {
     if (!validFromAddress(body.from)) return NextResponse.json({ error: "Pickup address needs name, phone, street, city and country." }, { status: 400 });
     from = { ...body.from, country: body.from.country.trim().toUpperCase() };
-    await db.from("artist_pickup_addresses").upsert({
-      user_id: item.artist_id,
-      name: from.name, company: from.company ?? null, phone: from.phone!, email: from.email ?? null,
-      street1: from.street1, street2: from.street2 ?? null, city: from.city, state: from.state ?? null,
-      zip: from.zip ?? null, country: from.country,
-    });
+    await savePickupAddress(db, owner, from);
   } else {
-    const { data: saved } = await db.from("artist_pickup_addresses").select("*").eq("user_id", item.artist_id).maybeSingle();
-    if (saved) from = saved;
+    from = (await pickupAddresses(db, [owner]))(owner);
   }
   if (!from) return NextResponse.json({ error: "The artist has no pickup address yet.", needsFrom: true }, { status: 409 });
 

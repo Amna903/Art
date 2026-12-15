@@ -1,3 +1,4 @@
+import { pickupAddresses } from "@/lib/pickup";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/types";
 import { createShipment, easyPostKey, getShipment, type EasyPostAddress } from "@/lib/easypost";
@@ -41,7 +42,7 @@ export type ShippingRate = { id: string; carrier: string; service: string; rate:
 export type ItemShipping = { slug: string; shipmentId?: string; rates: ShippingRate[]; error?: string; addressWarning?: string | null };
 
 type Artwork = {
-  id: string; slug: string; title: string; artist_id: string; status: string; price_usd: number | null; image_url: string | null;
+  id: string; slug: string; title: string; artist_id: string; managed_artist_id: string | null; status: string; price_usd: number | null; image_url: string | null;
   reference_number: string | null;
   parcel_length_cm: number | null; parcel_width_cm: number | null; parcel_height_cm: number | null; parcel_weight_kg: number | null;
 };
@@ -94,7 +95,7 @@ async function resolve(req: Request, request: CheckoutRequest): Promise<Ctx | Fa
     return { error: "The same artwork is in your basket twice.", status: 400 };
   }
   const { data: artworks } = await db.from("artworks")
-    .select("id, slug, title, artist_id, status, price_usd, image_url, reference_number, parcel_length_cm, parcel_width_cm, parcel_height_cm, parcel_weight_kg")
+    .select("id, slug, title, artist_id, managed_artist_id, status, price_usd, image_url, reference_number, parcel_length_cm, parcel_width_cm, parcel_height_cm, parcel_weight_kg")
     .in("slug", allSlugs);
   const bySlug = new Map(((artworks || []) as Artwork[]).map((a) => [a.slug, a]));
   const raw = [
@@ -151,13 +152,11 @@ export async function checkoutRates(req: Request, request: CheckoutRequest, addr
   if (!allowedCountry(to.country)) return { error: "We don't ship to this country online yet. Please enquire and we'll arrange delivery.", status: 400 };
   if (!to.email) to.email = ctx.email;
 
-  const artistIds = [...new Set(ctx.items.map((i) => i.artwork.artist_id))];
-  const { data: pickups } = await ctx.db.from("artist_pickup_addresses").select("*").in("user_id", artistIds);
-  const pickupBy = new Map((pickups || []).map((p) => [p.user_id as string, p as EasyPostAddress]));
+  const pickupFor = await pickupAddresses(ctx.db, ctx.items.map((i) => i.artwork));
 
   const shipping: ItemShipping[] = await Promise.all(ctx.items.map(async (i): Promise<ItemShipping> => {
     const a = i.artwork;
-    const from = pickupBy.get(a.artist_id);
+    const from = pickupFor(a);
     if (!from || !a.parcel_length_cm || !a.parcel_width_cm || !a.parcel_height_cm || !a.parcel_weight_kg) {
       return { slug: i.slug, rates: [], error: "Online shipping isn't set up for this artwork yet. Please enquire and we'll quote delivery." };
     }

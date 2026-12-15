@@ -385,6 +385,12 @@ export type Database = {
           },
         ]
       }
+      managed_artist_pickup_addresses: {
+        Row: { managed_artist_id: string; name: string; company: string | null; phone: string; email: string | null; street1: string; street2: string | null; city: string; state: string | null; zip: string | null; country: string; updated_at: string }
+        Insert: { managed_artist_id: string; name: string; company?: string | null; phone: string; email?: string | null; street1: string; street2?: string | null; city: string; state?: string | null; zip?: string | null; country: string; updated_at?: string }
+        Update: { managed_artist_id?: string; name?: string; company?: string | null; phone?: string; email?: string | null; street1?: string; street2?: string | null; city?: string; state?: string | null; zip?: string | null; country?: string; updated_at?: string }
+        Relationships: []
+      }
       artist_pickup_addresses: {
         Row: { user_id: string; name: string; company: string | null; phone: string; email: string | null; street1: string; street2: string | null; city: string; state: string | null; zip: string | null; country: string; updated_at: string }
         Insert: { user_id: string; name: string; company?: string | null; phone: string; email?: string | null; street1: string; street2?: string | null; city: string; state?: string | null; zip?: string | null; country: string; updated_at?: string }

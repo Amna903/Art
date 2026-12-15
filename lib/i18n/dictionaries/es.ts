@@ -1675,7 +1675,7 @@ const es: Record<string, string> = {
   "This artwork can't be published until its originality check is approved. Approve it in the Originality tab.": "Esta obra no se puede publicar hasta que se apruebe su verificación de originalidad. Apruébala en la pestaña Originalidad.",
   "Could not change the status: {message}": "No se pudo cambiar el estado: {message}",
   "Account created. We sent a confirmation link to {email}. Open it to activate your account, then sign in.": "Cuenta creada. Hemos enviado un enlace de confirmación a {email}. Ábrelo para activar tu cuenta y luego inicia sesión.",
-  "Where the courier collects represented artists' works. Buyers see live shipping prices from this address. Only admins see it.": "Donde el transportista recoge las obras de los artistas representados. Los compradores ven precios de envío en directo desde esta dirección. Solo la ven los administradores.",
+  "Where the courier collects this artist's works. Buyers see live shipping prices from this address. Only admins see it.": "Donde el transportista recoge las obras de este artista. Los compradores ven precios de envío en directo desde esta dirección. Solo la ven los administradores.",
 };
 
 export default es;

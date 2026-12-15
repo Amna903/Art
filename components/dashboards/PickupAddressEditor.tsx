@@ -8,7 +8,7 @@ import type { Database } from "@/lib/supabase/types";
 import { buttonClass } from "@/components/ui/Button";
 import { F } from "./FormField";
 
-type Address = Database["public"]["Tables"]["artist_pickup_addresses"]["Insert"];
+type Address = Omit<Database["public"]["Tables"]["artist_pickup_addresses"]["Insert"], "user_id">;
 
 const FIELDS: [keyof Address, string][] = [
   ["name", "Name"],
@@ -25,7 +25,17 @@ const FIELDS: [keyof Address, string][] = [
  * Where the courier collects sold works. Private: only the artist and admins
  * can read it (artist_pickup_addresses), unlike the public profile.
  */
-export function PickupAddressEditor({ userId, hint }: { userId: string; hint?: string }) {
+export function PickupAddressEditor({
+  userId,
+  managedArtistId,
+  hint,
+}: {
+  /** An artist's own address... */
+  userId?: string;
+  /** ...or a represented artist's (admins only). */
+  managedArtistId?: string;
+  hint?: string;
+}) {
   const { t } = useLanguage();
   const [address, setAddress] = useState<Address | null>(null);
   const [saved, setSaved] = useState(false);
@@ -33,16 +43,19 @@ export function PickupAddressEditor({ userId, hint }: { userId: string; hint?: s
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    supabase
-      .from("artist_pickup_addresses")
-      .select("*")
-      .eq("user_id", userId)
-      .maybeSingle()
-      .then(({ data }) => {
-        setAddress(data ?? { user_id: userId, name: "", phone: "", street1: "", city: "", country: "" });
-        setSaved(!!data);
-      });
-  }, [userId]);
+    const query = managedArtistId
+      ? supabase.from("managed_artist_pickup_addresses").select("*").eq("managed_artist_id", managedArtistId).maybeSingle()
+      : supabase.from("artist_pickup_addresses").select("*").eq("user_id", userId ?? "").maybeSingle();
+    query.then(({ data }) => {
+      if (data) {
+        const { name, company, phone, email, street1, street2, city, state, zip, country } = data;
+        setAddress({ name, company, phone, email, street1, street2, city, state, zip, country });
+      } else {
+        setAddress({ name: "", phone: "", street1: "", city: "", country: "" });
+      }
+      setSaved(!!data);
+    });
+  }, [userId, managedArtistId]);
 
   if (!address) return null;
 
@@ -52,9 +65,12 @@ export function PickupAddressEditor({ userId, hint }: { userId: string; hint?: s
       return;
     }
     setSaving(true);
-    const { error } = await supabase
-      .from("artist_pickup_addresses")
-      .upsert({ ...address, user_id: userId, country: address.country.trim().toUpperCase() }, { onConflict: "user_id" });
+    const row = { ...address, country: address.country.trim().toUpperCase() };
+    const { error } = managedArtistId
+      ? await supabase
+          .from("managed_artist_pickup_addresses")
+          .upsert({ ...row, managed_artist_id: managedArtistId }, { onConflict: "managed_artist_id" })
+      : await supabase.from("artist_pickup_addresses").upsert({ ...row, user_id: userId ?? "" }, { onConflict: "user_id" });
     setSaving(false);
     if (error) return toast.error(t("Could not save. Please try again."));
     setSaved(true);
