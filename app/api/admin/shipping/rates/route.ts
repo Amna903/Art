@@ -7,14 +7,15 @@ export const runtime = "nodejs";
 
 // POST { orderItemId, from? } → EasyPost rates for shipping one sold artwork
 // from its artist's pickup address to the buyer. `from` (optional) replaces
-// the saved pickup address and is saved as the artist's address.
+// the saved pickup address and is saved as the artist's address. `to`
+// (optional) corrects the buyer's delivery address and is saved on the order.
 export async function POST(req: Request) {
   if (!easyPostKey()) return NextResponse.json({ error: "Shipping is not configured (EASYPOST_API_KEY)." }, { status: 501 });
   const auth = await adminServiceClient(req);
   if ("error" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { db } = auth;
 
-  const body = (await req.json().catch(() => ({}))) as { orderItemId?: string; from?: Partial<EasyPostAddress> };
+  const body = (await req.json().catch(() => ({}))) as { orderItemId?: string; from?: Partial<EasyPostAddress>; to?: Partial<EasyPostAddress> };
   if (!body.orderItemId) return NextResponse.json({ error: "Missing order item." }, { status: 400 });
 
   const { data: item } = await db
@@ -31,8 +32,33 @@ export async function POST(req: Request) {
   if (item.tracking_code) return NextResponse.json({ error: "A label was already bought for this artwork." }, { status: 409 });
   if (!order || !["paid", "shipped"].includes(order.status)) return NextResponse.json({ error: "Only paid orders can be shipped." }, { status: 409 });
 
-  const to = buyerToAddress(order.shipping_address);
-  if (!to) return NextResponse.json({ error: "The buyer's delivery address is missing." }, { status: 409 });
+  let to = buyerToAddress(order.shipping_address);
+  if (body.to) {
+    // An admin correcting a wrong delivery address. Saved on the order in the
+    // same shape as checkout saves it, so the buyer sees the corrected address.
+    if (!validFromAddress(body.to)) {
+      return NextResponse.json({ error: "Delivery address needs name, phone, street, city and country." }, { status: 400 });
+    }
+    const fixed = body.to as EasyPostAddress;
+    const prev = (order.shipping_address ?? {}) as { email?: string | null };
+    to = { ...fixed, country: fixed.country.trim().toUpperCase(), email: fixed.email ?? prev.email ?? null };
+    const { error: saveError } = await db
+      .from("orders")
+      .update({
+        shipping_address: {
+          name: to.name,
+          email: to.email ?? null,
+          phone: to.phone ?? null,
+          address: {
+            line1: to.street1, line2: to.street2 ?? null, city: to.city,
+            state: to.state ?? null, postal_code: to.zip ?? null, country: to.country,
+          },
+        },
+      })
+      .eq("id", item.order_id);
+    if (saveError) return NextResponse.json({ error: "Could not save the delivery address." }, { status: 500 });
+  }
+  if (!to) return NextResponse.json({ error: "The buyer's delivery address is missing.", needsTo: true }, { status: 409 });
 
   if (!artwork?.parcel_length_cm || !artwork.parcel_width_cm || !artwork.parcel_height_cm || !artwork.parcel_weight_kg) {
     return NextResponse.json({ error: "Add the packed box size and weight to this artwork first." }, { status: 409 });
