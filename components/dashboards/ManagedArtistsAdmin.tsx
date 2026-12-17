@@ -6,7 +6,7 @@ import { PickupAddressEditor } from "./PickupAddressEditor";
 import { PUBLIC_ARTWORK_COLUMNS, withPrivateFields } from "@/lib/data/artwork-private";
 import { buttonClass } from "@/components/ui/Button";
 import { useRouter, useLanguage } from "@/lib/i18n";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "@/components/i18n/Link";
 import { prepareArtistPhoto } from "@/lib/utils/compress-image";
@@ -78,6 +78,12 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
   const [artworksByArtist, setArtworksByArtist] = useState<Map<string, Artwork[]>>(new Map());
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<"name" | "newest">("name");
+  // The profile and artworks panel; brought into view when an artist is picked
+  // from further down the list.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const showPanel = () =>
+    requestAnimationFrame(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   const [artistDraft, setArtistDraft] = useState<ArtistDraft | null>(null);
   const [artworkDraft, setArtworkDraft] = useState<ArtworkDraft | null>(null);
   const [savingArtist, setSavingArtist] = useState(false);
@@ -112,6 +118,10 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
   }, [load]);
 
   const selected = artists.find((a) => a.id === selectedId) ?? null;
+  const sortedArtists =
+    sortBy === "name"
+      ? [...artists].sort((a, b) => a.display_name.localeCompare(b.display_name, undefined, { sensitivity: "base" }))
+      : artists;
   const selectedWorks = selectedId ? artworksByArtist.get(selectedId) ?? [] : [];
 
   const openCreateArtist = () => {
@@ -119,10 +129,12 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
     setArtworkDraft(null);
     setArtistDraft(emptyArtistDraft());
     setFeedback("");
+    showPanel();
   };
 
   const openEditArtist = (artist: ManagedArtist) => {
     setSelectedId(artist.id);
+    showPanel();
     setArtworkDraft(null);
     setArtistDraft({
       id: artist.id,
@@ -149,7 +161,7 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
     const baseSlug = slugify(artistDraft.slug || artistDraft.display_name) || "artist";
     const slug = artistDraft.id
       ? artistDraft.slug || baseSlug
-      : `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+      : `${baseSlug}-${crypto.randomUUID().slice(0, 4)}`;
 
     const payload = {
       display_name: artistDraft.display_name.trim(),
@@ -389,11 +401,24 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
       {feedback && <p className="text-xs text-on-surface-variant border border-primary/10 px-3 py-2">{feedback}</p>}
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-8">
-        <div className="border border-primary/10 divide-y divide-primary/5">
+        <div className="border border-primary/10 divide-y divide-primary/5 self-start">
+          {artists.length > 1 && (
+            <label className="flex items-center justify-between gap-3 px-4 py-2 text-tiny uppercase tracking-widest text-on-surface-variant">
+              {t("Sort")}
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as "name" | "newest")}
+                className="bg-transparent border border-primary/20 px-2 py-1 normal-case tracking-normal text-xs text-primary"
+              >
+                <option value="name">{t("Name A–Z")}</option>
+                <option value="newest">{t("Newest first")}</option>
+              </select>
+            </label>
+          )}
           {artists.length === 0 ? (
             <p className="p-6 text-sm text-on-surface-variant">{t("No represented artists yet.")}</p>
           ) : (
-            artists.map((artist) => {
+            sortedArtists.map((artist) => {
               const count = artworksByArtist.get(artist.id)?.length ?? 0;
               const active = selectedId === artist.id;
               return (
@@ -428,7 +453,7 @@ export function ManagedArtistsAdmin({ adminId }: { adminId: string }) {
           )}
         </div>
 
-        <div className="space-y-8">
+        <div ref={panelRef} className="space-y-8 scroll-mt-28">
           {artistDraft ? (
             <div className="border border-primary/10 p-5 space-y-4">
               <div className="flex items-center justify-between gap-3">

@@ -1686,6 +1686,13 @@ const it: Record<string, string> = {
   "Shipped on {date}": "Spedito il {date}",
   "Turn on notifications above to hear when your artwork ships and arrives.": "Attiva le notifiche qui sopra per sapere quando la tua opera viene spedita e consegnata.",
   "Shipping & delivery information": "Informazioni su spedizione e consegna",
+  "Sort": "Ordina",
+  "Name A–Z": "Nome A–Z",
+  "Newest first": "Più recenti",
+  "Buyer delivery address": "Indirizzo di consegna dell'acquirente",
+  "Saved on the order, so the buyer sees the corrected address. Confirm it with the buyer first.": "Salvato sull'ordine, così l'acquirente vede l'indirizzo corretto. Confermalo prima con l'acquirente.",
+  "Delivery address needs name, phone, street, city and country.": "L'indirizzo di consegna richiede nome, telefono, via, città e paese.",
+  "Could not save the delivery address.": "Impossibile salvare l'indirizzo di consegna.",
 };
 
 export default it;
