@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Allura, Cormorant_Garamond, Montserrat } from "next/font/google";
 import localFont from "next/font/local";
 import "../globals.css";
 import { Providers } from "./providers";
@@ -15,26 +14,31 @@ import { getDictionary, getT, resolveLang } from "@/lib/i18n/server";
 import { getSiteMenu } from "@/lib/data/available-works";
 import { SITE_URL } from "@/lib/site";
 
-// Brand fonts, self-hosted by next/font instead of a render-blocking Google
-// Fonts stylesheet. Same families and weights as before; the fallback-metric
-// adjustment is off so text looks exactly as it did while fonts load.
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+// Brand fonts, self-hosted from app/fonts so builds never depend on Google
+// Fonts being reachable (a failed download there broke several deploys).
+// These are the Latin files Google serves for the same families: Montserrat
+// and Cormorant Garamond are variable fonts covering weights 300–700. The
+// fallback-metric adjustment is off so text looks the same while fonts load.
+const cormorant = localFont({
+  src: "../fonts/cormorant-garamond-latin.woff2",
+  weight: "300 700",
+  style: "normal",
   display: "swap",
   adjustFontFallback: false,
   variable: "--font-cormorant",
 });
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+const montserrat = localFont({
+  src: "../fonts/montserrat-latin.woff2",
+  weight: "300 700",
+  style: "normal",
   display: "swap",
   adjustFontFallback: false,
   variable: "--font-montserrat",
 });
-const allura = Allura({
-  subsets: ["latin"],
+const allura = localFont({
+  src: "../fonts/allura-latin.woff2",
   weight: "400",
+  style: "normal",
   display: "swap",
   adjustFontFallback: false,
   variable: "--font-allura",
