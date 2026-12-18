@@ -1,8 +1,6 @@
-import { buttonClass } from "@/components/ui/Button";
 import type { Metadata } from "next";
-import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
 import { TrackView } from "@/components/layout/AnalyticsTracker";
-import { RequestPriceButton } from "@/components/enquiry/RequestPriceButton";
+import { ListingBuyRow } from "@/components/enquiry/ListingBuyRow";
 import { FollowArtistButton } from "@/components/artist/FollowArtistButton";
 import { SaveArtistButton } from "@/components/artist/SaveArtistButton";
 import { getArtistBySlug, getArtworksByArtistSlug } from "@/lib/sanity/queries";
@@ -18,7 +16,6 @@ import { ArtworkImage } from "@/components/ui/ArtworkImage";
 import { ArtistPhoto } from "@/components/artist/ArtistPhoto";
 import { getI18n } from "@/lib/i18n/server";
 import { getPublicPrices } from "@/lib/data/artwork-prices";
-import { formatUsd } from "@/lib/i18n/translate";
 import { localizePath, type Language } from "@/lib/i18n/config";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Translator } from "@/lib/i18n/translate";
@@ -354,22 +351,14 @@ export default async function ArtistProfilePage({ params, searchParams }: Props)
                 <h3 className="text-body-lg font-bold">{w.title}</h3>
                 <p className="text-on-surface-variant">{t(w.medium ?? "Mixed media")}</p>
               </Link>
-              <div className="flex justify-between items-center gap-4 mt-1">
-                {prices[w.slug] !== undefined ? (
-                  <span className="text-sm text-secondary">{formatUsd(prices[w.slug], lang)}</span>
-                ) : (
-                  <PriceUponRequest className="text-sm" />
-                )}
-                <RequestPriceButton
-                  artworkSlug={w.slug}
-                  artworkTitle={w.title}
-                  artistName={artist.name}
-                  artworkImage={workImageFor(w.imageUrl)}
-                  className={buttonClass({size: "sm",className: "shrink-0"})}
-                >
-                  {t("Request Price")}
-                </RequestPriceButton>
-              </div>
+              <ListingBuyRow
+                className="mt-2"
+                slug={w.slug}
+                title={w.title}
+                artist={artist.name}
+                image={workImageFor(w.imageUrl)}
+                price={prices[w.slug]}
+              />
             </div>
           ))}
         </div>

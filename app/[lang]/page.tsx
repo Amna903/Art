@@ -79,7 +79,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     <>
       <Hero blocks={blocks} siteHero={siteHero} showAvailable={menu.hasWorks} />
       <HomeIntro />
-      <FeaturedArtists />
+      <FeaturedArtists lang={lang} />
       <ThreadDivider />
       <AfricaMapSectionLazy stats={atlasStats} />
       {placeQuote && <QuoteBlock quote={placeQuote} />}

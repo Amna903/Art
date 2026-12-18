@@ -2,10 +2,10 @@
 
 import { useLanguage } from "@/lib/i18n";
 import { useMemo, useState } from "react";
+import Link from "@/components/i18n/Link";
 import { ArtworkImage } from "@/components/ui/ArtworkImage";
-import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
 import { usePublicPrices } from "@/lib/data/use-public-prices";
-import { RequestPriceButton } from "@/components/enquiry/RequestPriceButton";
+import { ListingBuyRow } from "@/components/enquiry/ListingBuyRow";
 
 export type CuratedWork = {
   id: string;
@@ -71,43 +71,40 @@ export function CuratedWorksGrid({ works }: { works: CuratedWork[] }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
             {visible.map((w) => (
               <article key={w.id} className="group">
-                <div className="relative aspect-[3/4] overflow-hidden mb-5 bg-surface-container">
+                <Link href={`/artworks/${w.id}`} className="relative aspect-[3/4] overflow-hidden mb-5 bg-surface-container block">
                   <ArtworkImage
                     src={w.image}
                     alt={t("{title} by {artist}", { title: w.title, artist: w.artist })}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-contain p-3 transition-transform duration-700 group-hover:scale-[1.03]"
- />
+                  />
                   {w.price !== null && (
                     <span className="absolute top-4 left-4 bg-beige text-primary px-3 py-1 font-label-caps tracking-widest text-tiny">
                       {t("AVAILABLE")}
                     </span>
                   )}
-                </div>
+                </Link>
                 <p className="font-label-caps tracking-widest text-secondary text-xs">
                   {w.artist.toUpperCase()} · {w.year}
                 </p>
-                <h3 className="font-headline-sm text-primary mt-1 group-hover:text-secondary transition-colors">
-                  {w.title}
-                </h3>
+                <Link href={`/artworks/${w.id}`}>
+                  <h3 className="font-headline-sm text-primary mt-1 group-hover:text-secondary transition-colors">
+                    {w.title}
+                  </h3>
+                </Link>
                 <p className="text-sm text-on-surface-variant italic mt-1">
                   {t(w.technique)} · {w.dimensions}
                 </p>
-                <div className="mt-4 flex items-center justify-between">
+                <div className="mt-4">
                   {w.price !== null ? (
-                    <>
-                      <PriceUponRequest className="font-body-md" price={prices[w.id]} />
-                      <RequestPriceButton
-                        artworkSlug={w.id}
-                        artworkTitle={w.title}
-                        artistName={w.artist}
-                        artworkImage={w.image}
-                        className="font-label-caps tracking-widest text-primary border-b border-primary hover:text-secondary hover:border-secondary transition-colors"
-                      >
-                        {t("REQUEST PRICE →")}
-                      </RequestPriceButton>
-                    </>
+                    <ListingBuyRow
+                      slug={w.id}
+                      title={w.title}
+                      artist={w.artist}
+                      image={w.image}
+                      price={prices[w.id]}
+                    />
                   ) : (
                     <span className="font-label-caps tracking-widest text-on-surface-variant">
                       {t("Exhibition only")}

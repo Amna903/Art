@@ -1131,6 +1131,8 @@ const es: Record<string, string> = {
   "Thank you for taking your time with the work.": "Gracias por tomarte tu tiempo con la obra.",
   "Start again": "Empezar de nuevo",
   "Meet the artists": "Conocer a los artistas",
+  "Discover More Artworks": "Descubrir más obras",
+  "Explore works from our artists — each piece a distinct voice, ready to live with.": "Explora las obras de nuestros artistas: cada pieza una voz distinta, lista para acompañarte.",
   "Enquire about a work": "Consultar sobre una obra",
   "Artwork {current} of {total}": "Obra {current} de {total}",
   "Zoom out": "Alejar",

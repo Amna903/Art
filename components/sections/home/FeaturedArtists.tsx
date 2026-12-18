@@ -1,28 +1,44 @@
-import { ARTISTS } from "@/lib/data/content";
-import { getRealArtists } from "@/lib/data/supabase-artists-cached";
+import { ARTWORKS } from "@/lib/data/content";
+import { getArtistSlugByName } from "@/lib/data/artists";
 import { getCountryBySlug } from "@/lib/data/africa";
+import { listPublishedArtworks } from "@/lib/data/supabase-artists-cached";
+import type { Language } from "@/lib/i18n/config";
 import { FeaturedArtistsCarousel, type FeaturedCard } from "./FeaturedArtistsCarousel";
 
-export async function FeaturedArtists() {
-  // The real NUA-ARTE artists (change brief §6). The static demo artists only
-  // appear on a build without any real artists (local development).
-  const realArtists = await getRealArtists();
-  const withPhoto = [...realArtists].sort((a, b) => Number(!!b.image) - Number(!!a.image) || b.worksCount - a.worksCount);
+export async function FeaturedArtists({ lang = "en" }: { lang?: Language }) {
+  // One published artwork per artist — homepage shows works, not portraits
+  // (sales brief §01). Artist name under each card still links to their profile.
+  const { items } = await listPublishedArtworks({ lang, limit: 48 });
+
+  const seen = new Set<string>();
+  const fromCatalogue: FeaturedCard[] = [];
+  for (const work of items) {
+    if (!work.artistSlug || seen.has(work.artistSlug)) continue;
+    seen.add(work.artistSlug);
+    fromCatalogue.push({
+      artistSlug: work.artistSlug,
+      artistName: work.artistName,
+      artworkSlug: work.slug,
+      artworkTitle: work.title,
+      country: getCountryBySlug(work.artistCountry ?? work.country ?? "")?.name
+        ?? work.artistCountry
+        ?? work.country
+        ?? "Africa",
+      image: work.thumbUrl ?? work.imageUrl,
+    });
+    if (fromCatalogue.length >= 6) break;
+  }
+
   const cards: FeaturedCard[] =
-    realArtists.length > 0
-      ? withPhoto.slice(0, 6).map((artist) => ({
-          slug: artist.slug,
-          name: artist.name,
-          country: getCountryBySlug(artist.countrySlug)?.name ?? (artist.countryName || "Africa"),
-          discipline: artist.technique || "art",
-          image: artist.image,
-        }))
-      : ARTISTS.slice(0, 3).map((artist) => ({
-          slug: artist.slug,
-          name: artist.name,
-          country: artist.country,
-          discipline: artist.discipline,
-          image: artist.image,
+    fromCatalogue.length > 0
+      ? fromCatalogue
+      : ARTWORKS.slice(0, 6).map((work) => ({
+          artistSlug: getArtistSlugByName(work.artist),
+          artistName: work.artist,
+          artworkSlug: work.slug,
+          artworkTitle: work.title,
+          country: work.country,
+          image: work.image,
         }));
 
   return (

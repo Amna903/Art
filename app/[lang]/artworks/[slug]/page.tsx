@@ -319,7 +319,15 @@ export default async function ArtworkDetailPage({ params }: Props) {
 
           <div className="mb-10">
             <div className="mb-6">
-              {price !== null ? (
+              {price !== null && PAYMENTS_ENABLED && !requestOnly ? (
+                <Link
+                  href={`/checkout?artwork=${encodeURIComponent(slug)}`}
+                  className="font-headline-sm text-headline-sm text-secondary hover:underline"
+                  title={t("Purchase Artwork")}
+                >
+                  {formatUsd(price, lang)}
+                </Link>
+              ) : price !== null ? (
                 <p className="font-headline-sm text-headline-sm text-secondary">{formatUsd(price, lang)}</p>
               ) : (
                 <PriceUponRequest className="font-headline-sm text-headline-sm" />

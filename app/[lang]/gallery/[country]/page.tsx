@@ -7,6 +7,8 @@ import { getCountryDisplayName, markVisited, mockArtworkDescription, type Countr
 import { EnquiryModal } from "@/components/enquiry/EnquiryModal";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
 import { usePublicPrices, useShowPrices } from "@/lib/data/use-public-prices";
+import { PAYMENTS_ENABLED } from "@/lib/features";
+import { track } from "@/lib/analytics";
 import { getCountryGalleryBySlug } from "@/lib/sanity/queries";
 import { toast } from "sonner";
 
@@ -372,25 +374,58 @@ function GalleryPage({ gallery }: { gallery: CountryGallery }) {
                 <div><dt className="font-label-caps text-micro tracking-widest opacity-60">{t("DIMENSIONS")}</dt><dd>{active.dimensions}</dd></div>
                 <div className="col-span-2"><dt className="font-label-caps text-micro tracking-widest opacity-60">{t("TECHNIQUE")}</dt><dd>{t(active.technique)}</dd></div>
                 <div className="col-span-2"><dt className="font-label-caps text-micro tracking-widest opacity-60">{t("PRICE")}</dt>
-                  <dd>{active.price !== null ? <PriceUponRequest price={prices[active.id]} /> : <span className="text-on-surface-variant">{t("For exhibition only")}</span>}</dd>
+                  <dd>
+                    {active.price !== null && prices[active.id] != null && PAYMENTS_ENABLED ? (
+                      <Link
+                        href={`/checkout?artwork=${encodeURIComponent(active.id)}`}
+                        onClick={() => track({ type: "checkout_start" })}
+                        className="text-secondary hover:underline"
+                      >
+                        <PriceUponRequest price={prices[active.id]} />
+                      </Link>
+                    ) : active.price !== null ? (
+                      <PriceUponRequest price={prices[active.id]} />
+                    ) : (
+                      <span className="text-on-surface-variant">{t("For exhibition only")}</span>
+                    )}
+                  </dd>
                 </div>
               </dl>
 
               <p className="font-body-md text-sm leading-relaxed mb-8 opacity-80">{active.description === mockArtworkDescription(gallery.country) ? mockArtworkDescription(gallery.country, language, t) : active.description}</p>
 
               <div className="grid grid-cols-2 gap-2 mb-3">
-                <button
-                  onClick={() => handleRequestPrice(active)}
-                  className="bg-primary text-beige py-3 font-label-caps text-tiny tracking-widest hover:bg-secondary transition-colors"
-                >
-                  {active.price === null ? t("EXHIBITION ONLY") : priceShown ? t("ENQUIRE ABOUT ARTWORK") : t("REQUEST PRICE")}
-                </button>
-                <Link
-                  href="/artworks/ethereal-resilience"
-                  className="border border-primary py-3 text-center font-label-caps text-tiny tracking-widest hover:bg-primary hover:text-beige transition-colors"
-                >
-                  {t("VIEW ARTWORK")}
-                </Link>
+                {active.price !== null && prices[active.id] != null && PAYMENTS_ENABLED ? (
+                  <Link
+                    href={`/checkout?artwork=${encodeURIComponent(active.id)}`}
+                    onClick={() => track({ type: "checkout_start" })}
+                    className="bg-primary text-beige py-3 text-center font-label-caps text-tiny tracking-widest hover:bg-secondary transition-colors"
+                  >
+                    {t("Purchase Artwork")}
+                  </Link>
+                ) : (
+                  <button
+                    onClick={() => handleRequestPrice(active)}
+                    className="bg-primary text-beige py-3 font-label-caps text-tiny tracking-widest hover:bg-secondary transition-colors"
+                  >
+                    {active.price === null ? t("EXHIBITION ONLY") : priceShown ? t("ENQUIRE ABOUT ARTWORK") : t("REQUEST PRICE")}
+                  </button>
+                )}
+                {active.price !== null && prices[active.id] != null && PAYMENTS_ENABLED ? (
+                  <button
+                    onClick={() => handleRequestPrice(active)}
+                    className="border border-primary py-3 font-label-caps text-tiny tracking-widest hover:bg-primary hover:text-beige transition-colors"
+                  >
+                    {priceShown ? t("ENQUIRE ABOUT ARTWORK") : t("REQUEST PRICE")}
+                  </button>
+                ) : (
+                  <Link
+                    href={`/artworks/${active.id}`}
+                    className="border border-primary py-3 text-center font-label-caps text-tiny tracking-widest hover:bg-primary hover:text-beige transition-colors"
+                  >
+                    {t("VIEW ARTWORK")}
+                  </Link>
+                )}
                 <button
                   onClick={() => toast(t("Saved to your collection (demo)"))}
                   className="border border-primary/30 py-3 font-label-caps text-tiny tracking-widest hover:border-primary transition-colors"

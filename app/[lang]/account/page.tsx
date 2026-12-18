@@ -12,8 +12,9 @@ import { useAuth } from "@/lib/auth";
 import { NotificationToggle } from "@/components/layout/NotificationToggle";
 import { supabase } from "@/lib/supabase/client";
 import { usePublicPrices } from "@/lib/data/use-public-prices";
-import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
+import { ListingBuyRow } from "@/components/enquiry/ListingBuyRow";
 import { RequestPriceButton } from "@/components/enquiry/RequestPriceButton";
+import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
 import { listSavedArtworks, unsaveArtwork, SAVED_ARTWORKS_EVENT, type SavedArtworkRow } from "@/lib/data/saved";
 import { listFollowedArtists, unfollowArtist, FOLLOWED_ARTISTS_EVENT, type FollowedArtistRow } from "@/lib/data/followed-artists";
 
@@ -208,18 +209,14 @@ export default function AccountPage() {
                       </span>
                     </div>
                     <h3 className="font-headline-sm text-headline-sm text-primary mb-1">{w.artwork_title}</h3>
-                    <div className="flex items-center justify-between mt-4">
-                      <PriceUponRequest className="text-sm" price={prices[w.artwork_slug]} />
-                      <RequestPriceButton
-                        artworkSlug={w.artwork_slug}
-                        artworkTitle={w.artwork_title}
-                        artistName={w.artist_name || undefined}
-                        artworkImage={w.artwork_image || undefined}
-                        className={buttonClass({size: "sm"})}
-                      >
-                        {t("Request Price")}
-                      </RequestPriceButton>
-                    </div>
+                    <ListingBuyRow
+                      className="mt-4"
+                      slug={w.artwork_slug}
+                      title={w.artwork_title}
+                      artist={w.artist_name}
+                      image={w.artwork_image || undefined}
+                      price={prices[w.artwork_slug]}
+                    />
                   </div>
                 </div>
               ))}

@@ -72,15 +72,36 @@ export async function AvailableWorksView({ lang, works, active }: { lang: Langua
                       {w.artistName}
                     </Link>
                   </div>
-                  <PriceUponRequest className="shrink-0 pt-1 font-body-lg" price={price} />
+                  {w.purchaseMode === "purchase" && price !== undefined && PAYMENTS_ENABLED ? (
+                    <Link
+                      href={`/checkout?artwork=${encodeURIComponent(w.slug)}`}
+                      className="shrink-0 pt-1 font-body-lg text-secondary hover:underline"
+                      title={t("Purchase Artwork")}
+                    >
+                      <PriceUponRequest price={price} />
+                    </Link>
+                  ) : (
+                    <PriceUponRequest className="shrink-0 pt-1 font-body-lg" price={price} />
+                  )}
                 </div>
                 <div className="mt-3 mb-6 space-y-1 text-sm text-on-surface-variant">
                   {w.dimensions && <p>{w.dimensions}</p>}
                   <p>{w.shippingNote ?? t("Ships insured from origin to the US and worldwide.")}</p>
                 </div>
-                <div className="mt-auto">
+                <div className="mt-auto flex flex-col gap-3">
                   {w.purchaseMode === "purchase" && price !== undefined && PAYMENTS_ENABLED ? (
-                    <Link href={href} className={buttonClass({ full: true })}>{t("Purchase this work")}</Link>
+                    <>
+                      <Link href={`/checkout?artwork=${encodeURIComponent(w.slug)}`} className={buttonClass({ full: true })}>
+                        {t("Purchase this work")}
+                      </Link>
+                      <RequestPriceButton
+                        artworkSlug={w.slug}
+                        artworkTitle={w.title}
+                        artistName={w.artistName}
+                        artworkImage={w.thumbUrl ?? w.imageUrl}
+                        className="font-navigation text-small uppercase tracking-widest text-on-surface-variant hover:text-secondary self-center border-b border-transparent hover:border-secondary transition-all pb-0.5"
+                      />
+                    </>
                   ) : (
                     <RequestPriceButton
                       artworkSlug={w.slug}

@@ -1,13 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { ArtworkImage } from "@/components/ui/ArtworkImage";
 import Link from "@/components/i18n/Link";
 import { getArtistSlugByName } from "@/lib/data/artists";
-import { EnquiryModal } from "@/components/enquiry/EnquiryModal";
 import { useLanguage } from "@/lib/i18n";
-import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
-import { usePublicPrices, useShowPrices } from "@/lib/data/use-public-prices";
+import { usePublicPrices } from "@/lib/data/use-public-prices";
+import { ListingBuyRow } from "@/components/enquiry/ListingBuyRow";
 
 export type CollectorPick = {
   slug: string;
@@ -24,11 +22,8 @@ type CollectorPicksProps = {
 };
 
 export function CollectorPicks({ picks }: CollectorPicksProps) {
-  const [active, setActive] = useState<CollectorPick | null>(null);
   const { t } = useLanguage();
   const prices = usePublicPrices(picks.map((p) => p.slug));
-  const priceShown = useShowPrices();
-  const enquireLabel = priceShown ? t("Enquire about artwork") : t("Request Price");
 
   return (
     <section className="py-section-gap px-gutter-page">
@@ -45,9 +40,9 @@ export function CollectorPicks({ picks }: CollectorPicksProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16">
           {picks.map((pick) => (
             <div key={pick.slug} className="group flex flex-col">
-              <div
-                onClick={() => setActive(pick)}
-                className="relative mb-6 overflow-hidden aspect-square cursor-pointer bg-surface-container"
+              <Link
+                href={`/artworks/${pick.slug}`}
+                className="relative mb-6 overflow-hidden aspect-square bg-surface-container block"
               >
                 <ArtworkImage
                   fill
@@ -55,24 +50,17 @@ export function CollectorPicks({ picks }: CollectorPicksProps) {
                   className="object-contain p-4 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   alt={pick.title}
                   src={pick.image}
- />
-                {/* Subtle hover pill badge at bottom right instead of heavy full-image cover */}
-                <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                  <span className="bg-primary text-on-primary text-tiny font-navigation uppercase tracking-widest px-4 py-2 shadow-lg">
-                    {enquireLabel}
-                  </span>
-                </div>
-              </div>
+                />
+              </Link>
 
-              <div className="flex justify-between items-start gap-4">
+              <div className="flex flex-col gap-4">
                 <div>
                   <p className="font-label-caps text-tiny text-secondary mb-1">{t(pick.collection)}</p>
-                  <h3
-                    onClick={() => setActive(pick)}
-                    className="font-headline-sm text-headline-sm cursor-pointer hover:text-secondary transition-colors"
-                  >
-                    {pick.title}
-                  </h3>
+                  <Link href={`/artworks/${pick.slug}`}>
+                    <h3 className="font-headline-sm text-headline-sm hover:text-secondary transition-colors">
+                      {pick.title}
+                    </h3>
+                  </Link>
                   <Link
                     href={`/artists/${pick.artistSlug || getArtistSlugByName(pick.artist)}`}
                     className="font-body-md text-on-surface-variant italic hover:text-secondary hover:underline transition-colors block mt-0.5"
@@ -80,31 +68,18 @@ export function CollectorPicks({ picks }: CollectorPicksProps) {
                     {pick.artist}
                   </Link>
                 </div>
-                <div className="text-right shrink-0">
-                  {prices[pick.slug] !== undefined && (
-                    <PriceUponRequest className="block text-sm mb-1" price={prices[pick.slug]} />
-                  )}
-                  <button
-                    onClick={() => setActive(pick)}
-                    className="font-navigation text-small uppercase tracking-widest text-secondary hover:text-primary border-b border-secondary/30 hover:border-primary transition-all pb-0.5"
-                  >
-                    {enquireLabel}
-                  </button>
-                </div>
+                <ListingBuyRow
+                  slug={pick.slug}
+                  title={pick.title}
+                  artist={pick.artist}
+                  image={pick.image}
+                  price={prices[pick.slug]}
+                />
               </div>
             </div>
           ))}
         </div>
       </div>
-
-      <EnquiryModal
-        open={!!active}
-        onClose={() => setActive(null)}
-        artworkSlug={active?.slug ?? ""}
-        artworkTitle={active?.title ?? ""}
-        artistName={active?.artist}
-        artworkImage={active?.image}
- />
     </section>
   );
 }

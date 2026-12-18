@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { getCollectionBySlug, COLLECTIONS } from "@/lib/data/collections";
 import { ARTWORKS } from "@/lib/data/content";
 import { getCollectionWithArtworksBySlug } from "@/lib/data/supabase-collections";
-import { RequestPriceButton } from "@/components/enquiry/RequestPriceButton";
+import { ListingBuyRow } from "@/components/enquiry/ListingBuyRow";
 import { PriceUponRequest } from "@/components/enquiry/PriceUponRequest";
 import { SaveButton } from "@/components/artwork/SaveButton";
 import { getI18n } from "@/lib/i18n/server";
@@ -206,18 +206,14 @@ export default async function CollectionDetailPage({ params }: Props) {
                     {[t(artwork.medium), artwork.year].filter(Boolean).join(" · ")}
                   </p>
                 </Link>
-                <div className="mt-4 flex items-center justify-between gap-4">
-                  {prices[artwork.slug] !== undefined && (
-                    <PriceUponRequest className="text-sm" price={prices[artwork.slug]} />
-                  )}
-                  <RequestPriceButton
-                    artworkSlug={artwork.slug}
-                    artworkTitle={artwork.title}
-                    artistName={artwork.artist}
-                    artworkImage={artwork.image}
-                    className="font-navigation text-small uppercase tracking-widest text-secondary hover:text-primary border-b border-secondary/30 hover:border-primary transition-all pb-0.5"
- />
-                </div>
+                <ListingBuyRow
+                  className="mt-4"
+                  slug={artwork.slug}
+                  title={artwork.title}
+                  artist={artwork.artist}
+                  image={artwork.image}
+                  price={prices[artwork.slug]}
+                />
               </article>
             ))}
           </div>
